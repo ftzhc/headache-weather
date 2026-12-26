@@ -196,6 +196,25 @@ details.acc>.acc-body{padding:0 14px 14px}
 /* ===== KIT:CSS:END ===== */
 
 /* ===== APP CSS ===== （このアプリだけの見た目。色は共通の変数だけを使う） */
+/* ----- 当院のヘッダーとキャラクター（手本は「頭痛ダイアリー」。3つのアプリで同じ書き方） ----- */
+.app-header .head-row{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{width:44px;height:44px;flex:none;display:block}
+.app-header h1{font-size:20px}
+.app-header .clinic{font-size:14px;font-weight:400;letter-spacing:0}
+.privacy{display:inline-flex;align-items:center;gap:6px;background:var(--pale);color:var(--navy);border-radius:999px;padding:5px 12px;font-size:14px;line-height:1.3;font-weight:700}
+.privacy svg{flex:none}
+.chara-row{display:flex;align-items:center;gap:14px;margin:0 0 12px}
+.chara-row .chara{flex:none;display:block;height:76px;width:auto}
+.chara-row .chara.doctor{height:84px}
+.bubble{position:relative;flex:1 1 auto;min-width:0;margin:0;background:var(--pale);color:var(--ink);border-radius:14px;padding:10px 14px;line-height:1.5}
+.bubble::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:0;border-right:9px solid var(--pale)}
+.chara-row.no-img .bubble::before{display:none}
+@media print{
+  .print-head .c img{width:6.5mm;height:6.5mm;vertical-align:middle;margin-right:1.5mm}
+}
+/* ----- ここまで ----- */
+
 .card>h3 small{font-size:16px;color:var(--gray);font-weight:700}
 .place-name{font-size:20px;font-weight:700;color:var(--navy);line-height:1.4}
 .privacy-line.first{margin-bottom:4px}
@@ -322,9 +341,13 @@ ul.plain li{margin:0 0 6px}
 </head>
 <body>
 <div class="app">
-  <header class="app-header"><p class="clinic" id="clinic-name"></p><h1 id="app-name">気圧と頭痛のおしらせ</h1></header>
+  <!-- ロゴ・アプリ名・クリニック名・鍵の札の文は、下の CONFIG（logo・appName・clinicName・texts.privacyBadge）の内容に置きかわります -->
+  <header class="app-header"><div class="head-row">
+    <div class="brand"><img class="logo" id="brand-logo" alt="" width="44" height="44"><div><h1 id="app-name">気圧と頭痛のおしらせ</h1><p class="clinic" id="clinic-name"></p></div></div>
+    <span class="privacy" id="privacy-badge"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="privacy-text"></span></span>
+  </div></header>
   <main class="app-main">
-    <section class="view" data-view="today"><h2 id="today-title">きょう</h2><div id="today-body"></div></section>
+    <section class="view" data-view="today"><div id="today-chara"></div><h2 id="today-title">きょう</h2><div id="today-body"></div></section>
     <section class="view" data-view="review"><h2 class="no-print">ふりかえり</h2><div id="review-body"></div></section>
     <section class="view" data-view="about"><h2>このアプリのしくみ</h2><div id="about-body"></div></section>
     <section class="view" data-view="settings"><h2>設定</h2><div id="settings-body"></div></section>
@@ -350,6 +373,8 @@ var CONFIG = {
   appName: '気圧と頭痛のおしらせ',                 /* アプリの名前（「予報」「警報」「気象庁」という言葉は使わない） */
   shortName: '気圧と頭痛',                        /* 短い名前（ホーム画面用）。変えるときは manifest.webmanifest の short_name も直す */
   exportLabel: '気圧と頭痛の記録',                 /* 書き出すファイルの名前の先頭 */
+  logo: 'logo.png',                              /* 画面の左上と印刷物に出すクリニックのロゴ（'' にすると出しません） */
+  characters: { koala: 'chara-koala.jpg' },      /* コアラの絵（'' にすると絵を出さず、文だけを出します） */
 
   /* ---- 地域の一覧（都道府県庁のある市と、福岡県内の市。緯度・経度は小数2桁）。
           group が 'fukuoka' のものは、一覧のいちばん上にまとめて出ます ---- */
@@ -552,6 +577,14 @@ var CONFIG = {
   texts: {
     privacyLine: '記録はこのスマホの中だけに保存されます。',
     sendLine: '天気の取得のときだけ、選んだ都市の位置が外部（Open-Meteo）に送られます。',
+    privacyBadge: '頭痛の記録はこのスマホの中だけに保存',   /* 画面の上の、鍵のしるしの札（頭痛の記録のことだけを書く。天気の取得で送られるものは、すぐ上の sendLine に書いてあります） */
+    /* コアラのふきだし（「きょう」の画面のいちばん上）。記録のことだけを書きます。気圧や天気についての見込み・注意・助言は、ここには書かないでください。
+       文の中の「はじめに」は introTitle、「ふりかえり」は下のタブの名前と同じ言葉です（名前を変えるときは、ここも直します） */
+    chara: {
+      intro: 'はじめまして。毎日の頭痛を記録して、あとから見ることができます。まずは、下の「はじめに」をお読みください。',   /* はじめて開いたとき（「はじめる」を押す前） */
+      today: 'きょうの頭痛を記録しましょう。下のボタンを1つ押すだけで、保存されます。',                                   /* 「はじめる」を押したあとで、きょうの頭痛をまだ記録していないとき */
+      todayDone: 'きょうの記録ができています。「ふりかえり」の画面で、あとから見られます。'                              /* きょうの頭痛を記録したあと */
+    },
     introTitle: 'はじめに',
     introBody: [
       'えらんだ地域付近の気圧の変化（数値予報モデルの計算値）をグラフで見て、毎日の頭痛の記録とならべてふりかえるためのページです。',
@@ -1523,7 +1556,24 @@ var Logic = (function () {
     var k = a.getAttribute('data-fk');
     return k ? '[data-fk="' + k + '"]' : null;
   }
-  /* いちばん上に出す2行：記録は端末の中だけ／天気の取得のときに送られるもの */
+  /* キャラクターとふきだし（kind は 'koala' か 'doctor'）。絵の名前が空のときは、文だけを出す。印刷には出さない */
+  function charaRow(kind, text) {
+    var src = CONFIG.characters && CONFIG.characters[kind];
+    if (!src) return el('p', { class: 'lead no-print' }, text);
+    var size = kind === 'doctor' ? [57, 84] : [81, 76];
+    var img = el('img', { class: 'chara ' + kind, src: src, alt: '', width: size[0], height: size[1] });
+    var row = el('div', { class: 'chara-row no-print' }, img, el('p', { class: 'bubble' }, text));
+    img.addEventListener('error', function () { if (img.parentNode) img.parentNode.removeChild(img); row.className += ' no-img'; });
+    return row;
+  }
+  /* 印刷物に入れるロゴ（名前が空なら入れない。読めなければ消す） */
+  function printLogo() {
+    if (!CONFIG.logo) return null;
+    var img = el('img', { src: CONFIG.logo, alt: '' });
+    img.addEventListener('error', function () { if (img.parentNode) img.parentNode.removeChild(img); });
+    return img;
+  }
+  /* 「きょう」の画面の2行：記録は端末の中だけ／天気の取得のときに送られるもの（1行目と同じ内容の短い文を、画面の上の鍵の札 #privacy-badge にも出している） */
   function privacyLine() {
     return [el('p', { class: 'privacy-line first' },
       sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, sv('rect', { x: 5, y: 11, width: 14, height: 9, rx: 2 }), sv('path', { d: 'M8 11V8a4 4 0 0 1 8 0v3' })),
@@ -1903,7 +1953,7 @@ var Logic = (function () {
       el('div', { class: 'mt' }, el('button', { type: 'button', class: 'btn', onclick: function () { ui.ym = Kit.ymOf(yest); ui.sel = yest; ui.scrollPanel = true; ui.focusTo = '#rv-panel-title'; tabs.show('review'); } }, T.yesterdayBtn))));
     return card;
   }
-  /* 「きょう」の画面。上から、記録についての2行 →（書き出しのおすすめ）→（はじめに）→ きょうの頭痛 → 天気の部分（地域・目安・グラフ）→ 注意書き。
+  /* 「きょう」の画面。上から、コアラのふきだし → 日付 → 記録についての2行 →（書き出しのおすすめ）→（はじめに）→ きょうの頭痛 → 天気の部分（地域・目安・グラフ）→ 注意書き。
      毎日押す「きょうの頭痛」を上に置く。天気の部分は取得のたびに高さが変わるので、その下に置いたボタンは押すときに動いてしまうため */
   function renderToday() {
     var root = $('#today-body'); if (!root) return;
@@ -1912,6 +1962,10 @@ var Logic = (function () {
     var now = nowJst(), s = store.data.settings;
     ui.day = now.date;
     $('#today-title').textContent = Kit.jpDate(now.date);
+    /* コアラのふきだし。#today-body の外（日付の上）に置くので、押せる部品は入れない（上の keepFocus のしくみに関わらない）。
+       文は、はじめて開いたとき／きょうの頭痛をまだ記録していないとき／記録したあと の3通り。天気の取得のたび（renderTodayWeather）には描き直さない */
+    var charaBox = $('#today-chara');
+    if (charaBox) Kit.clear(charaBox).appendChild(charaRow('koala', !s.started ? T.chara.intro : (headacheOf(now.date) == null ? T.chara.today : T.chara.todayDone)));
     privacyLine().forEach(function (p) { root.appendChild(p); });
     var nudge = backupNote(); if (nudge) root.appendChild(nudge);
     if (!s.started) root.appendChild(introCard());
@@ -1951,7 +2005,7 @@ var Logic = (function () {
     function doPrint() { Kit.printView('review'); }
 
     /* 印刷物の先頭（画面では出ない） */
-    root.appendChild(el('div', { class: 'print-only print-head' }, el('div', { class: 't' }, CONFIG.appName + '　' + Kit.jpMonth(ui.ym)), el('div', { class: 'c' }, CONFIG.clinicName)));
+    root.appendChild(el('div', { class: 'print-only print-head' }, el('div', { class: 't' }, CONFIG.appName + '　' + Kit.jpMonth(ui.ym)), el('div', { class: 'c' }, printLogo(), CONFIG.clinicName)));
     root.appendChild(el('div', { class: 'print-only print-id' }, el('span', null, T.printName + '：'), el('span', null, T.printId + '：')));
 
     root.appendChild(el('div', { class: 'pager no-print' },
@@ -2169,6 +2223,13 @@ var Logic = (function () {
   }
   $('#clinic-name').textContent = CONFIG.clinicName;
   $('#app-name').textContent = CONFIG.appName;
+  var logo = $('#brand-logo');
+  if (logo) {
+    if (CONFIG.logo) { logo.addEventListener('error', function () { if (logo.parentNode) logo.parentNode.removeChild(logo); }); logo.setAttribute('src', CONFIG.logo); }
+    else logo.parentNode.removeChild(logo);
+  }
+  $('#privacy-text').textContent = T.privacyBadge;
+  $('#privacy-badge').setAttribute('title', T.privacyLine);
   document.title = CONFIG.appName;
   var shortMeta = $('meta[name="apple-mobile-web-app-title"]'); if (shortMeta) shortMeta.setAttribute('content', CONFIG.shortName);
   Kit.showDemoBanner();
