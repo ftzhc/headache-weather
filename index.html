@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#2E449A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="気圧と頭痛">
+<title>気圧と頭痛のおしらせ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* ===== KIT:CSS:BEGIN （3アプリ共通の見た目。ここは各アプリで書き換えない） ===== */
+:root{
+  --navy:#2E449A; --deep:#1F2E5C; --cyan:#1DC2DD; --pale:#E6F7FB; --red:#C00000;
+  --ink:#1A1A1A; --gray:#595959; --line:#D9D9D9; --bg:#FFFFFF; --soft:#F5F7FA;
+  --ok:#1B7F4B; --amber:#9A5B00; --amber-bg:#FFF4DC; --red-bg:#FDECEC; --ok-bg:#E8F5EE;
+  --radius:14px; --tap:48px; --maxw:640px;
+  --font:"Yu Gothic","游ゴシック体",YuGothic,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,system-ui,sans-serif;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--soft);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.7;font-weight:500;
+  -webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* 枠組み */
+.app{max-width:var(--maxw);margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--bg);display:flex;flex-direction:column}
+.app-header{padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+.app-header .clinic{font-size:13px;color:var(--gray);font-weight:700;letter-spacing:.02em}
+.app-header h1{font-size:22px;line-height:1.3;color:var(--navy);font-weight:700}
+.app-main{flex:1;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+.view{display:none}
+.view.is-active{display:block}
+.view>h2{font-size:20px;color:var(--navy);font-weight:700;margin:4px 0 12px;line-height:1.4}
+
+/* 下のタブ */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom)}
+.tabbar-inner{max-width:var(--maxw);margin:0 auto;display:flex}
+.tabbar button{flex:1;min-width:0;min-height:60px;border:0;background:none;padding:6px 2px 6px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:700;color:var(--gray);line-height:1.2}
+.tabbar button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-current="page"]{color:var(--navy)}
+.tabbar button[aria-current="page"]::before{content:"";position:absolute;transform:translateY(-31px);width:36px;height:3px;border-radius:2px;background:var(--cyan)}
+.tabbar button{position:relative}
+
+/* カード・見出し */
+.card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0 0 14px}
+.card>h3{font-size:18px;color:var(--navy);font-weight:700;margin:0 0 8px;line-height:1.4}
+.card.pale{background:var(--pale);border-color:#BFE9F2}
+.lead{color:var(--gray);font-size:16px;margin:0 0 12px}
+.small{font-size:16px;color:var(--gray)}
+.center{text-align:center}
+.stack>*+*{margin-top:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+
+/* ボタン */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);padding:10px 18px;border-radius:12px;
+  border:2px solid var(--navy);background:var(--bg);color:var(--navy);font-weight:700;font-size:17px;line-height:1.3;text-decoration:none}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-danger{border-color:var(--red);color:var(--red)}
+.btn-danger.solid{background:var(--red);color:#fff}
+.btn-quiet{border-color:var(--line);color:var(--ink);font-weight:500}
+.btn-block{display:flex;width:100%}
+.btn-big{min-height:56px;font-size:19px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.icon-btn{min-width:var(--tap);min-height:var(--tap);border:1px solid var(--line);background:var(--bg);border-radius:12px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:20px;color:var(--navy);font-weight:700}
+
+/* 選ぶボタン（1つ選ぶ＝seg、複数選ぶ＝chips） */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg.wrap{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.seg.cols2{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+.seg button,.chips button{min-height:var(--tap);padding:8px 8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);
+  font-weight:700;font-size:16px;line-height:1.3;color:var(--ink)}
+.seg button[aria-pressed="true"],.seg button[aria-checked="true"],.chips button[aria-pressed="true"]{border-color:var(--navy);background:var(--navy);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:8px 14px}
+.chips button[aria-pressed="true"]::before{content:"✓ "}
+
+/* 入力 */
+.field{display:block;margin:0 0 12px}
+.field>.label,label.label{display:block;font-weight:700;font-size:16px;margin:0 0 4px}
+.field .hint{display:block;font-size:16px;color:var(--gray);font-weight:500}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=month],input[type=search],input[type=tel],input:not([type]),select,textarea{
+  display:block;min-width:0;max-width:100%;
+  width:100%;min-height:var(--tap);padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:18px}
+textarea{min-height:96px;resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{border-color:var(--navy);outline:none}
+input.num{font-size:26px;font-weight:700;text-align:center;letter-spacing:.02em;padding:8px 6px;font-variant-numeric:tabular-nums}
+input[aria-invalid="true"]{border-color:var(--red);background:var(--red-bg)}
+.err{color:var(--red);font-weight:700;font-size:16px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--tap)}
+.switch input{appearance:none;-webkit-appearance:none;width:56px;height:32px;border-radius:16px;background:#B9BEC7;position:relative;flex:none;margin:0;cursor:pointer}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--navy)}
+.switch input:checked::after{left:27px}
+
+/* お知らせ枠 */
+.note{border-radius:12px;padding:12px 14px;background:var(--pale);border:1px solid #BFE9F2;font-size:16px}
+.note.warn{background:var(--amber-bg);border-color:#F0D59A}
+.note.alert{background:var(--red-bg);border-color:#F2B8B8}
+.note.ok{background:var(--ok-bg);border-color:#BFE0CD}
+.note strong{font-weight:700}
+.demo-banner{background:var(--deep);color:#fff;text-align:center;font-weight:700;font-size:16px;padding:8px 12px}
+.privacy-line{display:flex;gap:8px;align-items:flex-start;font-size:16px;color:var(--gray);margin:0 0 14px}
+.privacy-line svg{flex:none;width:22px;height:22px;margin-top:3px;fill:none;stroke:var(--navy);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 数字のタイル */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.stat .k{font-size:16px;color:var(--gray);font-weight:700;line-height:1.4}
+.stat .v{font-size:30px;font-weight:700;color:var(--navy);line-height:1.2;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:16px;color:var(--gray);font-weight:700;margin-left:2px}
+
+/* 表 */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+table.tbl{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+.tbl thead th{background:var(--pale);color:var(--navy);font-weight:700;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.n,.tbl th.n{text-align:right;white-space:nowrap}
+
+/* 月の切り替え・日付の切り替え */
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.pager .cur{font-size:19px;font-weight:700;color:var(--navy);text-align:center;flex:1}
+
+/* 画面の中の確認ダイアログ・トースト */
+.dialog-back{position:fixed;inset:0;z-index:50;background:rgba(20,28,56,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+@media(min-width:520px){.dialog-back{align-items:center}}
+.dialog{background:var(--bg);border-radius:18px;padding:20px;width:100%;max-width:440px;max-height:86vh;overflow:auto}
+.dialog h3{font-size:19px;color:var(--navy);margin:0 0 8px;font-weight:700}
+.dialog .actions{display:flex;gap:10px;margin-top:16px}
+.dialog .actions .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--deep);color:#fff;
+  padding:10px 18px;border-radius:999px;font-weight:700;font-size:16px;width:max-content;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+
+/* 説明ページの番号つき手順 */
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 12px 44px;min-height:36px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;
+  font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px}
+details.acc{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;background:var(--bg)}
+details.acc>summary{list-style:none;cursor:pointer;min-height:var(--tap);padding:12px 44px 12px 14px;font-weight:700;position:relative;color:var(--navy)}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"＋";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:20px}
+details.acc[open]>summary::after{content:"－"}
+details.acc>.acc-body{padding:0 14px 14px}
+
+.print-only{display:none}
+.foot-notes{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:16px;color:var(--gray)}
+.foot-notes p+p{margin-top:8px}
+
+/* 印刷（A4縦） */
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  html,body{background:#fff}
+  body{font-size:10pt;line-height:1.45}
+  .app{max-width:none;min-height:0;display:block}
+  .app-header,.tabbar,.demo-banner,.toast,.dialog-back,.no-print{display:none!important}
+  .app-main{padding:0}
+  .view{display:none!important}
+  .view.is-print{display:block!important}
+  .print-only{display:block}
+  .card{border:0;padding:0;margin:0 0 6mm;break-inside:avoid}
+  .table-wrap{border:0;overflow:visible}
+  table.tbl{font-size:8.5pt}
+  .tbl th,.tbl td{padding:1.2mm 1.5mm;border:0.3pt solid #888}
+  .tbl thead th{background:#E6F7FB!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .print-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1pt solid #2E449A;padding-bottom:2mm;margin-bottom:3mm}
+  .print-head .t{font-size:15pt;font-weight:700;color:#2E449A}
+  .print-head .c{font-size:9pt;color:#595959}
+  .print-id{display:flex;gap:8mm;margin:0 0 3mm;font-size:10pt}
+  .print-id span{flex:1;border-bottom:0.5pt solid #000;padding-bottom:1mm;min-height:7mm}
+  .stats{grid-template-columns:repeat(4,1fr);gap:2mm}
+  .stat{padding:1.5mm 2mm;border:0.3pt solid #888;border-radius:1.5mm}
+  .stat .k{font-size:8pt}.stat .v{font-size:13pt}.stat .v small{font-size:8pt}
+  a{color:inherit;text-decoration:none}
+}
+/* ===== KIT:CSS:END ===== */
+
+/* ===== APP CSS ===== （このアプリだけの見た目。色は共通の変数だけを使う） */
+.card>h3 small{font-size:16px;color:var(--gray);font-weight:700}
+.place-name{font-size:20px;font-weight:700;color:var(--navy);line-height:1.4}
+.privacy-line.first{margin-bottom:4px}
+.sec-title{font-size:18px;color:var(--navy);font-weight:700;margin:18px 0 8px;line-height:1.4}
+/* ふりかえりの一覧（6列を幅360pxにおさめるため、この表だけ文字を14pxにする） */
+table.tbl-compact{font-size:14px}
+.tbl-compact th,.tbl-compact td{padding:6px 4px}
+.tbl-compact thead th,.tbl-compact thead th.n{white-space:normal;line-height:1.3;vertical-align:bottom}
+/* きょうの画面の表（4列を幅360pxにおさめるため、左右のすきまを少しつめる） */
+.tbl-tight th,.tbl-tight td{padding:8px 5px}
+.stack-s>*+*{margin-top:8px}
+.mt{margin-top:12px}
+.mb{margin-bottom:14px}
+.note.plain{background:var(--bg);border-color:var(--line)}
+.note p+p{margin-top:6px}
+.icon-btn[disabled]{opacity:.4;cursor:not-allowed}
+a.src-link{color:var(--navy);font-weight:700;text-decoration:underline;display:inline-block;padding:9px 2px}
+
+/* 目安のしるし（色は控えめ。記号と文字でも区別する） */
+.lvl{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;border:2px solid var(--line);background:var(--bg);
+  color:var(--ink);font-weight:700;font-size:16px;line-height:1.4;white-space:nowrap}
+.lvl.l1{background:var(--amber-bg);border-color:var(--amber-bg);color:var(--amber)}
+.lvl.l2{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+.lvl.na{border-style:dashed;color:var(--gray);font-weight:500}
+.ol-row{padding:12px 0;border-top:1px solid var(--line)}
+.ol-row:first-of-type{border-top:0;padding-top:4px}
+.ol-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.ol-day{font-size:19px;font-weight:700;color:var(--navy)}
+.ol-day small{font-size:16px;color:var(--gray);font-weight:700;margin-left:6px}
+.ol-num{margin-top:4px}
+
+/* 気圧のグラフ */
+.chart-wrap{margin:0 -8px}
+.chart{display:block;width:100%;height:auto}
+.chart text{font-family:var(--font);font-size:15px;fill:var(--gray);font-weight:700}
+.chart .ch-day{fill:var(--gray)}
+.chart .ch-day.now{fill:var(--navy)}
+.chart .ch-grid{stroke:var(--line);stroke-width:1}
+.chart .ch-sep{stroke:var(--gray);stroke-width:.6}
+.chart .ch-tick{stroke:var(--gray);stroke-width:.8}
+.chart .ch-band{fill:var(--amber-bg)}
+.chart .ch-bandtop{stroke:var(--amber);stroke-width:4}
+.chart .ch-bandedge{stroke:var(--amber);stroke-width:1.2;stroke-dasharray:3 3}
+.chart .ch-bandmark{fill:var(--amber)}
+.chart .ch-past{fill:none;stroke:var(--navy);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.chart .ch-future{fill:none;stroke:var(--navy);stroke-width:2.2;stroke-linejoin:round;stroke-dasharray:5 4}
+.chart .ch-now{stroke:var(--cyan);stroke-width:2.5}
+.chart .ch-nowdot{fill:var(--cyan);stroke:var(--navy);stroke-width:1.5}
+.chart .ch-nowlabel{fill:var(--navy);stroke:var(--bg);stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+.legend{list-style:none;margin:8px 0 0;padding:0;font-size:16px;color:var(--gray)}
+.legend li{display:flex;gap:8px;align-items:center;padding:2px 0}
+.legend .key{flex:none;width:34px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:var(--navy)}
+.legend .key svg{width:34px;height:18px}
+.legend .key.band{background:var(--amber-bg);border:1px dashed var(--amber);border-top:4px solid var(--amber);border-bottom:0;color:var(--amber);font-size:13px;line-height:1}
+/* カレンダーの凡例は、しるしと名前を1組ずつ折り返す（横1列にならべると、スマホの幅で文字が1字ずつ割れるため） */
+.legend.cal-legend li{display:block;padding:1px 0}
+.lg-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;margin:2px 12px 2px 0}
+
+/* きょうの頭痛 */
+.hd-desc{list-style:none;margin:10px 0 0;padding:0;font-size:16px;color:var(--gray)}
+.hd-desc li{padding:1px 0}
+.hd-state{font-weight:700;color:var(--navy)}
+
+/* 頭痛のしるし（文字で区別する） */
+.hm{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:12px;font-size:14px;font-weight:700;line-height:1;
+  border:2px solid transparent;color:var(--gray)}
+.hm.h1{border-color:var(--navy);background:var(--bg);color:var(--navy)}
+.hm.h2{border-color:var(--navy);background:var(--pale);color:var(--navy)}
+.hm.h3{border-color:var(--navy);background:var(--navy);color:var(--bg)}
+
+/* ふりかえりのカレンダー */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:0 0 8px}
+.cal .wd{text-align:center;font-size:14px;font-weight:700;color:var(--gray);padding:2px 0}
+.cal .blank{min-height:10px}
+.cal-day{min-height:74px;padding:4px 0 3px;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-start;gap:2px;color:var(--ink)}
+.cal-day .d{font-size:15px;font-weight:700;line-height:1.2}
+.cal-day .lv{font-size:13px;font-weight:700;line-height:1.2;color:var(--amber);min-height:16px;letter-spacing:-1px}
+.cal-day .lv.l0{color:var(--gray)}
+.cal-day .hm-slot{min-height:24px;display:flex;align-items:center}
+.cal-day.is-today{border:2px solid var(--navy)}
+.cal-day.is-sel{background:var(--pale);border:2px solid var(--cyan)}
+.cal-day[disabled]{opacity:.4;cursor:default;background:var(--soft)}
+/* 日を押したときに自動で送る位置。下に固定されたタブの裏に、パネルの下のボタンが隠れないようにする */
+.day-panel{scroll-margin-top:12px;scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+.review-meta{font-size:16px;color:var(--gray);margin:0 0 10px}
+.ov-list{list-style:none;margin:0;padding:0}
+.ov-list li{padding:6px 0;border-top:1px solid var(--line)}
+.ov-list li:first-child{border-top:0}
+.ov-list strong{color:var(--navy);font-size:19px}
+.tbl td.c,.tbl th.c{text-align:center;white-space:nowrap}
+.tbl td.nw{white-space:nowrap}
+.tbl tr.is-future td{color:var(--gray)}
+.refs{margin:8px 0 0;padding-left:1.3em;font-size:16px;color:var(--gray)}
+.refs li{margin:0 0 4px}
+ul.plain{margin:0;padding-left:1.3em}
+ul.plain li{margin:0 0 6px}
+
+@media print{
+  /* A4縦1枚に1か月分をおさめるため、すきまと行の高さをつめる */
+  .cal,.legend.cal-legend,.pager,.day-panel,.foot-notes{display:none!important}
+  .mt{margin-top:1.5mm}
+  .stack-s>*+*{margin-top:.5mm}
+  .review-meta{font-size:9pt;margin:0 0 1.5mm;color:var(--ink)}
+  .card>h3{font-size:10pt;margin:0 0 .5mm;color:var(--ink)}
+  .card{margin:0 0 2.5mm}
+  .card.mt{margin-top:1mm}
+  table.tbl{font-size:8pt;line-height:1.25}
+  .tbl th,.tbl td{padding:.4mm 1.5mm}
+  .chart-wrap{margin:0}
+  a.src-link{padding:0;display:inline;font-weight:500}
+  .tbl tr.is-future td{color:var(--ink)}
+  .lvl{border:0;padding:0;background:none!important;color:var(--ink);font-size:inherit;gap:1mm}
+  .hm{border:0;background:none!important;color:var(--ink)!important;min-width:0;height:auto;font-size:inherit}
+  .ov-list{font-size:9pt;line-height:1.35}
+  .ov-list li{padding:0;border:0}
+  .ov-list strong{font-size:9pt;color:var(--ink)}
+  .small,.lead,.note{font-size:8pt;line-height:1.35;color:var(--ink)}
+  .note{border:0;padding:0;background:none!important}
+  .print-notes{font-size:7.5pt;color:var(--ink);line-height:1.35;margin-top:1.5mm}
+  .print-notes p+p{margin-top:.4mm}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="app-header"><p class="clinic" id="clinic-name"></p><h1 id="app-name">気圧と頭痛のおしらせ</h1></header>
+  <main class="app-main">
+    <section class="view" data-view="today"><h2 id="today-title">きょう</h2><div id="today-body"></div></section>
+    <section class="view" data-view="review"><h2 class="no-print">ふりかえり</h2><div id="review-body"></div></section>
+    <section class="view" data-view="about"><h2>このアプリのしくみ</h2><div id="about-body"></div></section>
+    <section class="view" data-view="settings"><h2>設定</h2><div id="settings-body"></div></section>
+    <noscript><p class="note warn">このページを使うには、ブラウザの JavaScript を有効にしてください。</p></noscript>
+  </main>
+  <nav class="tabbar" aria-label="画面の切り替え"><div class="tabbar-inner">
+    <button type="button" data-view="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c3 0 3.5-9 7-9s3 6 5.5 6S18 9 21 9"/><path d="M3 21h18"/></svg><span>きょう</span></button>
+    <button type="button" data-view="review"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>ふりかえり</span></button>
+    <button type="button" data-view="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>しくみ</span></button>
+    <button type="button" data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>設定</span></button>
+  </div></nav>
+</div>
+<script>
+/* ===== CONFIG:BEGIN （院長が直すところ） ===== */
+/* 画面の文言・選択肢・数値は、すべてここにあります。「'」と「'」のあいだの文字だけを書きかえてください。
+   「要医師確認」と書いたまとまりは、医療的な助言・目安にあたるので、公開前に院長が確認します。
+   文の中の {かっこ} は、アプリが日付や数字に置きかえる場所です。消さないでください。 */
+var CONFIG = {
+  /* ---- 名前 ---- */
+  appId: 'headache-weather',                     /* 保存のための名前（変えると、それまでの記録が見えなくなります。変えない） */
+  dataVersion: 1,                                /* 保存データの版（変えない） */
+  clinicName: '福岡天神頭痛と肺のクリニック',      /* 画面の上と印刷物に出るクリニック名 */
+  appName: '気圧と頭痛のおしらせ',                 /* アプリの名前（「予報」「警報」「気象庁」という言葉は使わない） */
+  shortName: '気圧と頭痛',                        /* 短い名前（ホーム画面用）。変えるときは manifest.webmanifest の short_name も直す */
+  exportLabel: '気圧と頭痛の記録',                 /* 書き出すファイルの名前の先頭 */
+
+  /* ---- 地域の一覧（都道府県庁のある市と、福岡県内の市。緯度・経度は小数2桁）。
+          group が 'fukuoka' のものは、一覧のいちばん上にまとめて出ます ---- */
+  defaultPlaceId: 'fukuoka',                     /* 最初に選ばれている地域 */
+  placeSuffix: '付近',                           /* 地域名のうしろに付ける言葉（「福岡市付近」。計算上の値であることを示す） */
+  placeGroups: { fukuoka: '福岡県', all: '全国（都道府県庁のある市）' },
+  places: [
+    { id: 'fukuoka', group: 'fukuoka', pref: '福岡県', name: '福岡市', lat: 33.61, lon: 130.42 },
+    { id: 'kitakyushu', group: 'fukuoka', pref: '福岡県', name: '北九州市', lat: 33.88, lon: 130.88 },
+    { id: 'kurume', group: 'fukuoka', pref: '福岡県', name: '久留米市', lat: 33.32, lon: 130.51 },
+    { id: 'iizuka', group: 'fukuoka', pref: '福岡県', name: '飯塚市', lat: 33.65, lon: 130.69 },
+    { id: 'omuta', group: 'fukuoka', pref: '福岡県', name: '大牟田市', lat: 33.03, lon: 130.45 },
+    { id: 'sapporo', group: 'all', pref: '北海道', name: '札幌市', lat: 43.06, lon: 141.35 },
+    { id: 'aomori', group: 'all', pref: '青森県', name: '青森市', lat: 40.82, lon: 140.74 },
+    { id: 'morioka', group: 'all', pref: '岩手県', name: '盛岡市', lat: 39.70, lon: 141.15 },
+    { id: 'sendai', group: 'all', pref: '宮城県', name: '仙台市', lat: 38.27, lon: 140.87 },
+    { id: 'akita', group: 'all', pref: '秋田県', name: '秋田市', lat: 39.72, lon: 140.10 },
+    { id: 'yamagata', group: 'all', pref: '山形県', name: '山形市', lat: 38.24, lon: 140.36 },
+    { id: 'fukushima', group: 'all', pref: '福島県', name: '福島市', lat: 37.75, lon: 140.47 },
+    { id: 'mito', group: 'all', pref: '茨城県', name: '水戸市', lat: 36.34, lon: 140.45 },
+    { id: 'utsunomiya', group: 'all', pref: '栃木県', name: '宇都宮市', lat: 36.57, lon: 139.88 },
+    { id: 'maebashi', group: 'all', pref: '群馬県', name: '前橋市', lat: 36.39, lon: 139.06 },
+    { id: 'saitama', group: 'all', pref: '埼玉県', name: 'さいたま市', lat: 35.86, lon: 139.65 },
+    { id: 'chiba', group: 'all', pref: '千葉県', name: '千葉市', lat: 35.60, lon: 140.12 },
+    { id: 'tokyo', group: 'all', pref: '東京都', name: '東京（新宿区）', lat: 35.69, lon: 139.69 },
+    { id: 'yokohama', group: 'all', pref: '神奈川県', name: '横浜市', lat: 35.45, lon: 139.64 },
+    { id: 'niigata', group: 'all', pref: '新潟県', name: '新潟市', lat: 37.90, lon: 139.02 },
+    { id: 'toyama', group: 'all', pref: '富山県', name: '富山市', lat: 36.70, lon: 137.21 },
+    { id: 'kanazawa', group: 'all', pref: '石川県', name: '金沢市', lat: 36.59, lon: 136.63 },
+    { id: 'fukui', group: 'all', pref: '福井県', name: '福井市', lat: 36.07, lon: 136.22 },
+    { id: 'kofu', group: 'all', pref: '山梨県', name: '甲府市', lat: 35.66, lon: 138.57 },
+    { id: 'nagano', group: 'all', pref: '長野県', name: '長野市', lat: 36.65, lon: 138.18 },
+    { id: 'gifu', group: 'all', pref: '岐阜県', name: '岐阜市', lat: 35.39, lon: 136.72 },
+    { id: 'shizuoka', group: 'all', pref: '静岡県', name: '静岡市', lat: 34.98, lon: 138.38 },
+    { id: 'nagoya', group: 'all', pref: '愛知県', name: '名古屋市', lat: 35.18, lon: 136.91 },
+    { id: 'tsu', group: 'all', pref: '三重県', name: '津市', lat: 34.73, lon: 136.51 },
+    { id: 'otsu', group: 'all', pref: '滋賀県', name: '大津市', lat: 35.00, lon: 135.87 },
+    { id: 'kyoto', group: 'all', pref: '京都府', name: '京都市', lat: 35.02, lon: 135.76 },
+    { id: 'osaka', group: 'all', pref: '大阪府', name: '大阪市', lat: 34.69, lon: 135.52 },
+    { id: 'kobe', group: 'all', pref: '兵庫県', name: '神戸市', lat: 34.69, lon: 135.18 },
+    { id: 'nara', group: 'all', pref: '奈良県', name: '奈良市', lat: 34.69, lon: 135.83 },
+    { id: 'wakayama', group: 'all', pref: '和歌山県', name: '和歌山市', lat: 34.23, lon: 135.17 },
+    { id: 'tottori', group: 'all', pref: '鳥取県', name: '鳥取市', lat: 35.50, lon: 134.24 },
+    { id: 'matsue', group: 'all', pref: '島根県', name: '松江市', lat: 35.47, lon: 133.05 },
+    { id: 'okayama', group: 'all', pref: '岡山県', name: '岡山市', lat: 34.66, lon: 133.93 },
+    { id: 'hiroshima', group: 'all', pref: '広島県', name: '広島市', lat: 34.40, lon: 132.46 },
+    { id: 'yamaguchi', group: 'all', pref: '山口県', name: '山口市', lat: 34.19, lon: 131.47 },
+    { id: 'tokushima', group: 'all', pref: '徳島県', name: '徳島市', lat: 34.07, lon: 134.56 },
+    { id: 'takamatsu', group: 'all', pref: '香川県', name: '高松市', lat: 34.34, lon: 134.04 },
+    { id: 'matsuyama', group: 'all', pref: '愛媛県', name: '松山市', lat: 33.84, lon: 132.77 },
+    { id: 'kochi', group: 'all', pref: '高知県', name: '高知市', lat: 33.56, lon: 133.53 },
+    { id: 'saga', group: 'all', pref: '佐賀県', name: '佐賀市', lat: 33.25, lon: 130.30 },
+    { id: 'nagasaki', group: 'all', pref: '長崎県', name: '長崎市', lat: 32.74, lon: 129.87 },
+    { id: 'kumamoto', group: 'all', pref: '熊本県', name: '熊本市', lat: 32.79, lon: 130.74 },
+    { id: 'oita', group: 'all', pref: '大分県', name: '大分市', lat: 33.24, lon: 131.61 },
+    { id: 'miyazaki', group: 'all', pref: '宮崎県', name: '宮崎市', lat: 31.91, lon: 131.42 },
+    { id: 'kagoshima', group: 'all', pref: '鹿児島県', name: '鹿児島市', lat: 31.56, lon: 130.56 },
+    { id: 'naha', group: 'all', pref: '沖縄県', name: '那覇市', lat: 26.21, lon: 127.68 }
+  ],
+
+  /* ---- 天気データの取り方（Open-Meteo。気象庁の数値予報モデル MSM だけを使う）。
+          ここを変えるときは、README の「公開前に院長が判断すること」を読んでからにしてください ---- */
+  weather: {
+    endpoint: 'https://api.open-meteo.com/v1/forecast',   /* 取得先 */
+    hourlyVars: 'pressure_msl,temperature_2m,relative_humidity_2m,precipitation', /* 取得する項目（海面更正気圧・気温・湿度・降水量） */
+    model: 'jma_msm',                            /* 気象庁の数値予報モデル MSM だけを使う（変えない） */
+    timezone: 'Asia/Tokyo',                      /* 日本時間で受け取る（変えない） */
+    forecastDays: 4,                             /* きょうから何日分を取るか（値が入るのは、きょう・あす・あさってまで） */
+    pastDaysMin: 2,                              /* さかのぼって取る日数（ふだん） */
+    pastDaysFirst: 31,                           /* さかのぼって取る日数（はじめて使うとき。ふりかえり用） */
+    pastDaysMax: 92,                             /* さかのぼって取る日数の上限（しばらく開かなかったときの穴うめ） */
+    cacheMinutes: 120,                           /* この分数のあいだは、取り直さずに前回の結果を使う */
+    cacheMinutesShort: 30,                       /* 取得した結果に、あさっての分がまだそろっていないとき（日付が変わってすぐの時間など）は、この分数で取り直す */
+    minRefreshSeconds: 60,                       /* 「更新」ボタンを続けて押せない秒数 */
+    timeoutSeconds: 10,                          /* この秒数で返事がなければ、取得をやめる */
+    staleHours: 12,                              /* 取得からこの時間をすぎたデータでは、目安を出さない */
+    minHoursPerDay: 20                           /* 1日の値がこの数に満たない日は、計算しない */
+  },
+
+  /* ---- 表示する・しない ---- */
+  display: {
+    showTemp: true,                              /* 気温を小さく出す */
+    showHumidity: false,                         /* 湿度を出す（既定は出さない） */
+    showPrecip: false                            /* 降水量を出す（既定は出さない） */
+  },
+
+  /* ---- 頭痛の強さ（頭痛ダイアリーと同じ4段階）。mark はカレンダーや表に出る1文字 ---- */
+  headache: {
+    title: 'きょうの頭痛',
+    hint: 'いちばん強かったときの強さを、1つ押してください。頭痛がなかった日は「なし」を押します。押すとすぐ保存されます。あとから直せます。',
+    levels: [
+      { label: 'なし', mark: '○', desc: '' },
+      { label: '軽い', mark: '軽', desc: '仕事や家事はふつうにできる' },
+      { label: '中くらい', mark: '中', desc: '仕事や家事に差しつかえる' },
+      { label: '強い', mark: '強', desc: '寝込む、仕事や家事ができない' }
+    ]
+  },
+
+  /* =====================================================================
+     要医師確認：注意の目安（出すかどうか、数値、段階の名前、文言）
+     ===================================================================== */
+  attention: {
+    /* false にすると、目安の段階・薬についての色つきの枠・区間の印と文・重なりの数がすべて消えます。
+       残るのは、気圧のグラフ、グラフの下の表（日ごとの高い値・低い値と、気温の幅）、頭痛の記録、ふりかえり（すぎた日の平均・低い値）です。
+       公開前に、出すかどうかを院長が決めます（README の「公開前に院長が判断すること」）。 */
+    enabled: true,
+    /* false にすると、グラフの上の「6時間で大きく下がる区間」の印と、その時刻を書いた文だけが消えます（日ごとの段階は残ります）。
+       時刻を付けて気圧の下がり方を書くのは、アプリの中でここだけです。出すかどうかを、公開前に院長が決めます。 */
+    showSegments: true,
+    title: '注意の目安',
+    /* 目安の出やすさ。a1・a2 は「次の日の平均 − その日の平均」、b1・b2 は「6時間前との差」の、下がり幅（hPa）。
+       a1・b1 以上で「注意」、a2・b2 以上で「強めの注意」。研究とつながるのは a1 の 5hPa だけで、ほかは当院が決めた値です。 */
+    defaultSensitivity: 'normal',
+    rules: {
+      normal: { label: 'ふつう', a1: 5, a2: 10, b1: 4, b2: 6 },
+      more: { label: '多め', note: '敏感な方向け', a1: 5, a2: 8, b1: 3, b2: 5 }
+    },
+    /* 段階の名前・しるし・文言（「警報」「警戒」「注意報」という言葉は使わない）。
+       いちばん上の段階は「下がり幅が、目安の数値に届かない」という意味です。気圧が大きく上がる日にも出るので、「変化は小さめ」ではなく「下がり方は小さめ」としています。
+       textMean は、「注意」になったきっかけが、日ごとの平均の差だけのとき（その日のうちに大きく下がる時間帯がないとき）に、text のかわりに出す文です。 */
+    levels: [
+      { mark: '―', name: '下がり方は小さめ', text: '気圧の下がり方は小さめの計算です。' },
+      { mark: '▼', name: '注意', text: '気圧が下がる時間帯がある計算です。天気で頭痛が出やすい方は、予定に余裕を持ち、お薬を手元に置いておくと安心です。',
+        textMean: '次の日にかけて、気圧（1日の平均）が下がっていく計算です。天気で頭痛が出やすい方は、予定に余裕を持ち、お薬を手元に置いておくと安心です。' },
+      { mark: '▼▼', name: '強めの注意', text: '気圧が大きく下がる計算です。睡眠と食事、水分を整えて、無理のない一日に。お薬は主治医の指示どおりに。' }
+    ],
+    /* 目安のいちばん下に、いつも出す文 */
+    common: '頭痛が起きるかどうかを当てるものではありません。気圧が下がっても頭痛が起きない日も、天気と関係なく起きる日もあります。',
+    /* 「注意」以上の日があるときは、目安の下に、薬についての文（下の notes.medicine と同じ文）を色つきの枠で出します。文を直すときは notes.medicine を直してください。 */
+    refLabel: '参考',                             /* あさっての分に付ける言葉 */
+    refNote: 'あさっての分は、6時間の差だけで出した参考です。',
+    cannotName: '計算できません',                  /* 値が足りない日の表示 */
+    cannotText: 'この日は、計算に使う値が足りないため、目安を出していません。',
+    labelA: '次の日との平均の差',                   /* 数字の説明（日ごとの平均の差） */
+    labelB: '6時間の差（いちばん下がるところ）',      /* 数字の説明（6時間の差） */
+    /* データが古いとき（取得から weather.staleHours 時間をすぎたとき）に、目安のかわりに出す文 */
+    staleFailed: '新しいデータを取得できませんでした。データが古くなっているため、目安は表示していません。',
+    staleIdle: '前に取得したデータが古くなっているため、目安は表示していません。',
+    /* グラフの上の「6時間で大きく下がる区間」の印と、その下の文（showSegments が true のときだけ出ます）。
+       時刻は「きょう10時ごろ 〜 19時ごろ」のように入ります。「〜の計算です」という言い方を変えないでください（気圧が下がると言い切らない）。 */
+    legendBand: '6時間で{n}hPa以上下がる計算になっている区間',
+    segTitle: '6時間で{n}hPa以上下がる計算になっている区間',
+    segLine: '{from} 〜 {to}：6時間で最大 約{drop}hPa下がる計算です。',
+    segNone: 'きょうからあさってまでに、6時間で{n}hPa以上下がる計算になっている区間はありません。',
+    segNoneByMean: '「{title}」は、日ごとの平均の差（次の日との差）で出ています。',   /* 区間がないのに「注意」以上の日があるときに、上の文に続けて出す */
+    hourSuffix: '時ごろ',
+    /* 設定の画面の説明 */
+    switchLabel: '注意の目安を表示する',
+    switchHint: '目安を見ると、かえって不安になったり、身構えたりすることがあります。気になる方は、表示しないようにできます。表示しなくても、気圧のグラフと頭痛の記録は使えます。',
+    sensitivityTitle: '目安の出やすさ',
+    sensitivityHint: '「多め」にすると、小さめの気圧の下がり方でも目安が出ます。どちらがよいか迷うときは「ふつう」のままでお使いください。'
+  },
+
+  /* =====================================================================
+     要医師確認：ふりかえり（頭痛と目安の重なり）
+     ===================================================================== */
+  review: {
+    minDays: 30,                                 /* 頭痛を記入した日がこの日数以上になったら、重なりの数を出す */
+    minGroupDays: 5,                             /* 「注意」以上の日と、そうでない日が、それぞれこの日数以上あるときだけ出す */
+    minNoneDays: 5,                              /* 頭痛「なし」と記入した日が、この日数以上あるときだけ出す（頭痛があった日だけを記入していると、重なって見えてしまうため） */
+    /* 文の中の {hi} {lo} {none} には、段階の名前（「注意」「下がり方は小さめ」）と、頭痛の「なし」が自動で入ります */
+    overlapTitle: '頭痛と目安の重なり',
+    overlapLead: '頭痛を記入した日のうち、目安を出せた {n}日分（{from}〜{to}）を数えました。',
+    overlapHi: '目安が「{hi}」以上だった日',
+    overlapLo: '目安が「{lo}」だった日',
+    overlapHead: 'そのうち頭痛があった日',
+    overlapHowto: '頭痛がなかった日も「{none}」を押してください。押していない日は、数に入りません。',
+    overlapCaution: '重なりは、たまたまのこともあります。日数が少ないうちは、とくにそうです。気になるときは、この画面を主治医に見せてご相談ください。',
+    overlapNotYet: '次の3つがそろうと、重なりの数を表示します。',
+    overlapNeed: [
+      '頭痛を記入した日（目安を出せた日）が{min}日以上（いま {n}日）',
+      'そのうち、頭痛「{none}」の日が{noneMin}日以上（いま {noneDays}日）',
+      '目安が「{hi}」以上の日と、そうでない日が、それぞれ{group}日以上（いま {hiDays}日と {loDays}日）'
+    ]
+  },
+
+  /* =====================================================================
+     要医師確認：注意書き・出典（各画面の下、グラフのそば、印刷物に出ます）
+     ===================================================================== */
+  notes: {
+    purpose: 'このページは、気圧の変化の見込みと頭痛の記録を見るためのものです。頭痛が起きるかどうかを当てるものではなく、診断や治療の判断もできません。',
+    individual: '天気と頭痛の関係には個人差があり、関係がはっきりしない人もいます。',
+    /* 薬についての文。各画面の下と、「注意」以上の日の目安の下に出ます。
+       「薬」が、頭痛のときに飲む薬のことだと分かるようにし、毎日飲む予防の薬をやめてしまう方が出ないように、一文を足しています。 */
+    medicine: '天気をもとに、頭痛が起きる前から「頭痛のときに飲む薬」を飲むことは、お勧めしていません。毎日決まって飲む予防の薬は、このことにあたりません。お薬の飲み方は、主治医の指示どおりにしてください。',
+    unusual: 'いつもと違う頭痛は、天気がわるい日でも、がまんせず受診してください。',
+    urgent: '突然の激しい頭痛、いつもと違う頭痛、手足のしびれやまひ、ろれつが回らない、熱を伴う頭痛などがあるときは、すぐに医療機関を受診してください。',
+    /* 出典（Open-Meteo が、データを出す場所のそばにリンクを置くよう求めています。消さないでください） */
+    sourceBefore: '気象データ：',
+    sourceLinkText: 'Open-Meteo.com',
+    sourceUrl: 'https://open-meteo.com/',
+    sourceAfter: '（CC BY 4.0）。元データは気象庁の数値予報モデル（MSM）です。Open-Meteo のデータをもとに、当院で差と平均を計算しています。',
+    model: '数値予報モデルの計算値です。天気予報ではありません。実際の気圧と大きくずれることがあります。天気予報や警報は、気象庁の発表をご確認ください。',
+    grid: '選んだ都市付近の計算上の値で、お住まいの場所の値そのものではありません。',
+    temp: '気温は、Open-Meteo が土地の高さに合わせて直した値です。',   /* 気温を出しているとき（display.showTemp）だけ、出典のそばに出す */
+    send: '天気の取得のため、選んだ都市の位置だけが Open-Meteo（スイスの会社が運営する気象データサービス）に送られます。お名前や頭痛の記録は送られません。'
+  },
+
+  /* ---- 画面の文言（医療的な助言ではないもの） ---- */
+  texts: {
+    privacyLine: '記録はこのスマホの中だけに保存されます。',
+    sendLine: '天気の取得のときだけ、選んだ都市の位置が外部（Open-Meteo）に送られます。',
+    introTitle: 'はじめに',
+    introBody: [
+      'えらんだ地域付近の気圧の変化（数値予報モデルの計算値）をグラフで見て、毎日の頭痛の記録とならべてふりかえるためのページです。',
+      '地域をえらんで、「はじめる」を押してください。押すと、天気のデータを取得します。地域は、あとから「設定」で変えられます。'
+    ],
+    introPlaceLabel: '地域をえらぶ',
+    introStart: 'はじめる',
+    placeLabel: '地域',
+    refresh: '更新',
+    retry: 'もう一度ためす',
+    refreshHint: '「更新」は、1分に1回まで押せます。',                       /* 「更新」ボタンの下に、いつも出す */
+    retryHint: '「もう一度ためす」は、前にためしてから1分ほどたつと押せます。',   /* 「もう一度ためす」ボタンの下に、いつも出す */
+    waitNoCache: 'まもなく、天気のデータを取得します。少しお待ちください。',     /* 開き直した直後など、取得を少し待っているとき */
+    loading: '天気のデータを取得しています…',
+    fetchedAt: '{when} に取得したデータです。',
+    demoFetched: '見本のデータです（通信していません）。',
+    failNoCache: '天気のデータを取得できませんでした。電波の良いところで、もう一度お試しください。',
+    failWithCache: '新しいデータを取得できませんでした。{when} に取得したデータを表示しています。',
+    offlineOk: '頭痛の記録は、電波がなくてもできます。',
+    chartTitle: '気圧のグラフ',
+    chartLead: 'きのうからあさってまでの、1時間ごとの気圧（海面の高さに直した気圧）の計算値です。',
+    chartNoData: 'この期間の気圧のデータがありません。',
+    chartUnit: 'hPa',
+    legendPast: 'これまで',
+    legendFuture: 'これから（計算値）',
+    legendNow: 'いま',
+    legendTick: '下の小さい目もりは、6時間ごとです。',
+    dayWords: ['きのう', 'きょう', 'あす', 'あさって'],
+    /* グラフの下の表。目安を出しているときは「平均・低い値」、出していないときは「高い値・低い値」（取得した値そのもの）をならべます */
+    tableDay: '日', tableMean: '平均', tableHigh: '高い値', tableLow: '低い値', tableTemp: '気温（℃）', tableHumidity: '湿度', tablePrecip: '雨（1時間の最大）',
+    tableCaption: '日ごとの気圧（hPa）',
+    ariaMean: '{day}の平均 {v}hPa',               /* グラフの読み上げ用の文（目安を出しているとき） */
+    ariaRange: '{day}は {lo}〜{hi}hPa',            /* グラフの読み上げ用の文（目安を出していないとき） */
+    yesterdayAsk: 'きのうの分がまだのときは、こちらから入れられます。',
+    yesterdayBtn: 'きのうの分を入れる',
+    headacheSaved: '{date}の頭痛を記録しました：{label}',
+    headacheDeleted: '{date}の記録を消しました。',
+    headacheFuture: '先の日は、まだ記録できません。',
+    dayChanged: '日付が変わりました。もう一度、押してください。',   /* 画面を出したまま日付が変わったあとに、「きょうの頭痛」を押したとき（記録はしません） */
+    headacheDeleteOk: '消す',
+    unrecorded: '未記入',
+    headacheDeleteBtn: 'この日の記録を消す',
+    headacheDeleteTitle: '{date}の頭痛の記録を消しますか？',
+    headacheDeleteBody: '消した記録は、元に戻せません。',
+    headacheNone: 'まだ記録していません。',
+    headacheNow: 'いまの記録：{label}',
+    reviewLead: '日を押すと、その日の頭痛を記録・修正できます。先の日は記録できません。',
+    reviewEmpty: 'この月は、まだ頭痛の記録がありません。上のカレンダーの日を押すと、記録できます。',
+    reviewPanelTitle: '{date}の頭痛',
+    reviewClose: '閉じる',
+    prevMonth: '前の月', nextMonth: '次の月',
+    statRecorded: '頭痛を記入した日', statHeadache: '頭痛があった日', statStrong: '強い頭痛の日', statAttention: '目安が「{hi}」以上の日',
+    listTitle: '日ごとの一覧',
+    colDate: '日', colHeadache: '頭痛', colMean: '平均', colLow: '低い値', colA: '次の日との差', colB: '6時間の差', colLevel: '目安',
+    listNote: '気圧の単位は hPa（ヘクトパスカル）です。「平均」は、その日の気圧の平均です。「次の日との差」は、次の日の平均からその日の平均を引いた値、「6時間の差」は、その日のうちで6時間前よりいちばん下がったところの値です。',
+    listNoteOff: '気圧の単位は hPa（ヘクトパスカル）です。「平均」はその日の気圧の平均、「低い値」はその日のいちばん低い値です。きょうの分は、あす以降に入ります。',
+    listRefNote: '「次の日との差」が空欄の日（次の日の値がまだない日や、地域を変えた前の日）は、目安を出していません。',
+    listLegend: '目安のしるし',
+    otherPlace: '＊印の日は、別の地域を選んでいたときの値です。',
+    printBtn: '医師に見せる・印刷する',
+    printHint: 'この月の表を、A4の紙1枚に印刷します。氏名と診察券番号は、印刷した紙に手で書いてください。',
+    printName: '氏名', printId: '診察券番号',
+    metaPlace: '地域：{place}', metaSens: '目安の出やすさ：{label}',
+    placeChanged: '地域を変えました。',
+    backupTitle: '書き出しのおすすめ',
+    backupBody: '前の書き出しから1か月ほどたちました。記録をファイルに保存しておくと安心です。',
+    backupDo: '書き出す', backupLater: 'あとで',
+    howtoTitle: '使い方',
+    howto: [
+      '「きょう」の画面で、気圧のグラフを見ます。',
+      '「きょうの頭痛」を、1日1回押して記録します。',
+      '「ふりかえり」で、頭痛と気圧の変化をならべて見ます。受診のときは、「ふりかえり」の上のほうにある「医師に見せる・印刷する」を押してください。',
+      '月に1回ほど、「設定」の「記録を書き出す」でファイルに保存しておくと安心です。'
+    ],
+    homeTitle: 'ホーム画面に追加する',
+    dataTitle: '記録の書き出し・読み込み',
+    dataLead: '機種変更の前や、ブラウザのデータを消す前に、「記録を書き出す」でファイルに保存できます。保存したファイルは「記録を読み込む」で戻せます。CSVは、表計算ソフトで見るための形です。',
+    exportBtn: '記録を書き出す',
+    importBtn: '記録を読み込む',
+    csvBtn: 'CSVで書き出す（表計算用）',
+    exported: 'ファイルに書き出しました。',
+    csvEmpty: '書き出す記録が、まだありません。',
+    importTitle: '記録を読み込みますか？',
+    importBody: 'このファイルには {n}日分の記録が入っています（頭痛の記入 {h}日）。読み込むと、いまこのスマホにある記録と設定は、ファイルの内容に置きかわります。',
+    importOk: '読み込む',
+    imported: '読み込みました。',
+    importFail: '読み込めませんでした。',
+    /* 読み込めないファイルを選んだときの説明 */
+    importErrShape: 'このファイルは読み込めません（中身の形が違います）。',
+    importErrNewer: 'このファイルは、新しい版のアプリで書き出されたため、読み込めません。',
+    importErrNoDays: 'このファイルは読み込めません（記録が見つかりません）。',
+    importErrTooMany: 'このファイルは、記録の数が多すぎるため読み込めません。',
+    importErrBadDays: 'このファイルは読み込めません（記録の形が違います）。',
+    /* CSV（表計算用）の見出し。「頭痛（0=なし 1=軽い …）」の かっこの中は、上の headache.levels の名前から自動で作ります */
+    csvDate: '日付', csvWeekday: '曜日', csvHeadacheNum: '頭痛', csvHeadache: '頭痛', csvMean: '平均の気圧(hPa)', csvLow: 'いちばん低い気圧(hPa)',
+    csvA: '次の日との平均の差(hPa)', csvB: '6時間の差のいちばん下がるところ(hPa)', csvLevel: '目安', csvPlace: '地域',
+    deleteTitle: '記録を消す',
+    deleteLead: 'このスマホに保存した、このアプリの記録と設定をすべて消します。ほかのアプリの記録は消えません。',
+    deleteBtn: '全部の記録を消す',
+    deleteConfirmTitle: '全部の記録を消しますか？',
+    deleteConfirmBody: '頭痛の記録、ためた気圧の記録、設定がすべて消えます。消した記録は、元に戻せません。先に「記録を書き出す」でファイルに保存しておくことをおすすめします。',
+    deleteOk: '全部消す',
+    deleted: '全部の記録を消しました。',
+    cancel: 'やめる',
+    aboutAppTitle: 'このアプリについて',
+    aboutApp: [
+      '{clinic}が、患者さんに無料でお配りしているページです。広告はありません。',
+      '頭痛の記録と設定は、このスマホのブラウザの中だけに保存されます。クリニックを含め、どこにも送られません。',
+      '天気の取得のときだけ、選んだ都市の位置が Open-Meteo に送られます（くわしくは「しくみ」の画面）。',
+      '氏名や生年月日などの、個人が分かる情報は保存しません。'
+    ]
+  },
+
+  /* =====================================================================
+     要医師確認：「しくみ」の画面の文章（研究の説明をふくむ）
+     ===================================================================== */
+  about: {
+    whatTitle: 'このアプリがしていること',
+    what: [
+      '選んだ都市付近の、1時間ごとの気圧（海面の高さに直した気圧）の計算値を取得して、きのうからあさってまでをグラフにします。',
+      '毎日の頭痛（なし・軽い・中くらい・強い）を記録して、気圧の変化とならべてふりかえることができます。',
+      'このアプリ独自の天気の予測はしていません。取得した1時間ごとの値をそのまま使い、差と平均だけを計算しています。'
+    ],
+    whatAttention: '気圧の下がり幅から、日ごとに「注意の目安」を出します。頭痛が起きるかどうかを当てるものではありません。',
+    termsTitle: 'ことばの説明',
+    terms: [
+      '「hPa（ヘクトパスカル）」は、気圧の単位です。',
+      '「数値予報モデル」は、これからの大気の動きをコンピューターで計算するしくみです。計算の結果なので、実際の気圧とずれることがあります。',
+      '「海面の高さに直した気圧」は、土地の高さによる違いをならした気圧です。'
+    ],
+    ruleTitle: '目安の計算のしかた',
+    rule: [
+      '使うのは、気圧の「下がり幅」だけです。気圧の高さそのもの、気温、湿度、雨は使いません。気圧が上がるときの目安は出しません。',
+      '① 日ごとの平均の差：1時間ごとの値を1日分平均し、「次の日の平均 − その日の平均」を出します。',
+      '② 6時間の差：1時間ごとに「その時刻の値 − 6時間前の値」を出し、その日のうちでいちばん下がったところを使います。'
+    ],
+    rulePreset: '出やすさが「{label}」のとき',
+    ruleRow: '①で {a}hPa以上 下がる、または ②で {b}hPa以上 下がる',
+    ruleNotes: [
+      'あさっての分は、②だけで出した参考です。',
+      '1日の値が{min}個に満たない日は、計算しません。',
+      '取得から{stale}時間をすぎた古いデータでは、目安を出しません。'
+    ],
+    evidenceTitle: 'もとにした研究',
+    evidence: [
+      '日本の研究（Kimoto ほか、2011年）で、天気で頭痛が出やすいと答えた片頭痛の方では、1日の平均の気圧が次の日にかけて5hPaを超えて下がるときに、頭痛の日が少し多かったと報告されています。ただし、参加した方が28人の小さな研究です。',
+      '天気と頭痛の関係は、人によって大きくちがいます。気圧が下がっても頭痛が起きない方も、関係がはっきりしない方もいます。',
+      '関係が見られなかったという研究もあります（Zebenholzer ほか 2011年、Hoffmann ほか 2015年、Tatsumoto ほか 2025年）。天気から一人ひとりの頭痛を当てることはできない、と結論した研究もあります（Hoffmann ほか 2015年）。',
+      '目安の数値のうち、研究とつながりがあるのは「日ごとの平均の差 5hPa」だけです。そのほかの数値は、目安が出すぎないように当院が決めた値で、その値で頭痛が増えることを確かめた研究はありません。',
+      '日本の「頭痛の診療ガイドライン2021」は、片頭痛のきっかけの一つに「天候の変化」を挙げています。同時に、多くの人に当てはまるきっかけが、その人のきっかけとは限らない、としています。自分のきっかけを知るには、毎日の記録が役に立つとされています。'
+    ],
+    refsTitle: '出典',
+    refs: [
+      'Kimoto K, et al. Intern Med. 2011;50(18):1923-8.',
+      'Zebenholzer K, et al. Cephalalgia. 2011;31(4):391-400.',
+      'Hoffmann J, et al. Ann Clin Transl Neurol. 2015;2(1):22-8.',
+      'Tatsumoto M, et al. Front Neurol. 2025;16:1600822.',
+      '日本神経学会・日本頭痛学会・日本神経治療学会 監修. 頭痛の診療ガイドライン2021. 医学書院; 2021.'
+    ],
+    sourceTitle: 'データの出どころ',
+    source: [
+      '先の日の分は、きょう・あす・あさってまでを取得しています。ふりかえり用に、すぎた日の分も取得します（ふだんは{min}日分、はじめて使うときは{first}日分、しばらく開かなかったときは最大{max}日分）。',
+      '取得したデータは、このスマホの中に保存し、{cache}時間以内は取り直しません（日付が変わったときは、取り直します）。',
+      '日付が変わってすぐの時間は、あさっての分の値が、まだそろっていないことがあります。そのときは、少し時間をおいて開き直してください。'
+    ],
+    sendTitle: '送られる情報',
+    send: [
+      '送られるのは、選んだ都市の代表の位置（緯度と経度）と、取得する項目・期間（何日分か）などの指定だけです。期間は、前に開いてからの日数で変わります。',
+      'インターネットのしくみ上、接続元のIPアドレス（通信のための番号）は、Open-Meteo と、このページを置いているサービス（GitHub）に伝わります。',
+      'Open-Meteo の利用規約では、位置（緯度と経度）を含むことがある通信の記録を、90日後に消すとされています。',
+      '頭痛の記録は、クリニックを含め、どこにも送られません。'
+    ],
+    limitTitle: '限界と注意',
+    limitAttention: '目安を見ると、かえって不安になったり、身構えたりすることがあります。気になる方は、「設定」で目安を表示しないようにできます。'
+  }
+};
+/* ===== CONFIG:END ===== */
+
+/* ===== KIT:JS:BEGIN （3アプリ共通の道具。ここは各アプリで書き換えない） ===== */
+var Kit = (function () {
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  var isDemo = params.has('demo');
+  var WD = ['日', '月', '火', '水', '木', '金', '土'];
+
+  /* ---- 日付（すべて端末の現地時刻。文字列は YYYY-MM-DD） ---- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function parseYmd(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function isYmd(s) { if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; return ymd(parseYmd(s)) === s; }
+  function today() { return ymd(new Date()); }
+  function addDays(s, n) { var d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); }
+  function diffDays(a, b) { return Math.round((parseYmd(a) - parseYmd(b)) / 86400000); }
+  function ymOf(s) { return String(s).slice(0, 7); }
+  function addMonths(ym, n) { var p = ym.split('-'); var d = new Date(+p[0], +p[1] - 1 + n, 1); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+  function daysInMonth(ym) { var p = ym.split('-'); return new Date(+p[0], +p[1], 0).getDate(); }
+  function monthDays(ym) { var n = daysInMonth(ym), a = []; for (var i = 1; i <= n; i++) a.push(ym + '-' + pad2(i)); return a; }
+  function weekday(s) { return parseYmd(s).getDay(); }
+  function wdJa(s) { return WD[weekday(s)]; }
+  function jpDate(s, withYear) { var d = parseYmd(s); return (withYear ? d.getFullYear() + '年' : '') + (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WD[d.getDay()] + '）'; }
+  function jpShort(s) { var d = parseYmd(s); return (d.getMonth() + 1) + '/' + d.getDate(); }
+  function jpMonth(ym) { var p = ym.split('-'); return p[0] + '年' + (+p[1]) + '月'; }
+  function nowHm() { var d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+
+  /* ---- 数 ---- */
+  function normalizeDigits(s) { return String(s == null ? '' : s).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[．。]/g, '.').trim(); }
+  function toInt(s) { var t = normalizeDigits(s); if (!/^\d+$/.test(t)) return null; return parseInt(t, 10); }
+  function toNum(s) { var t = normalizeDigits(s); if (!/^\d+(\.\d+)?$/.test(t)) return null; return parseFloat(t); }
+  function mean(arr) { var a = arr.filter(function (v) { return typeof v === 'number' && isFinite(v); }); if (!a.length) return null; return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
+  function round(v, digits) { if (v == null) return null; var m = Math.pow(10, digits || 0); return Math.round(v * m) / m; }
+
+  /* ---- DOM ---- */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  /* el('button',{class:'btn',onclick:fn,'aria-pressed':'true'},'文字',子要素...)。文字は必ず textContent になるので安全 */
+  function el(tag, attrs) {
+    var node = document.createElement(tag), k;
+    if (attrs) for (k in attrs) {
+      if (!Object.prototype.hasOwnProperty.call(attrs, k)) continue;
+      var v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') node.className = v;
+      else if (k === 'text') node.textContent = v;
+      else if (k === 'html') node.innerHTML = v; /* 設定の文言など、信頼できる文字列だけに使う */
+      else if (k.slice(0, 2) === 'on' && typeof v === 'function') node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v === true ? '' : v);
+    }
+    for (var i = 2; i < arguments.length; i++) append(node, arguments[i]);
+    return node;
+  }
+  function append(node, c) {
+    if (c == null || c === false) return;
+    if (Array.isArray(c)) { c.forEach(function (x) { append(node, x); }); return; }
+    node.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); return node; }
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function svg(tag, attrs) {
+    var node = document.createElementNS(SVGNS, tag), k;
+    if (attrs) for (k in attrs) { if (Object.prototype.hasOwnProperty.call(attrs, k) && attrs[k] != null) { if (k === 'text') node.textContent = attrs[k]; else node.setAttribute(k, attrs[k]); } }
+    for (var i = 2; i < arguments.length; i++) { var c = arguments[i]; if (Array.isArray(c)) c.forEach(function (x) { if (x) node.appendChild(x); }); else if (c) node.appendChild(c); }
+    return node;
+  }
+
+  /* ---- トーストと、画面の中の確認ダイアログ ---- */
+  var toastTimer = null, toastHold = null, toastAt = 0, toastMs = 0;
+  /* 確認ダイアログが出ているあいだは、ダイアログの文に重ならないよう、閉じるまで待ってから出す */
+  function toast(msg, ms) {
+    var t = $('#kit-toast');
+    clearTimeout(toastHold); toastHold = null;
+    if ($('.dialog-back')) {
+      if (t) { t.hidden = true; clearTimeout(toastTimer); }
+      toastHold = setTimeout(function () { toast(msg, ms); }, 300);
+      return;
+    }
+    if (!t) { t = el('div', { id: 'kit-toast', class: 'toast', role: 'status', 'aria-live': 'polite' }); document.body.appendChild(t); }
+    t.textContent = msg; t.hidden = false;
+    toastAt = Date.now(); toastMs = ms || 2600;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, toastMs);
+  }
+  /* Kit.confirm({title, body, ok:'消す', cancel:'やめる', danger:true}) → Promise<boolean>。body は文字列か要素 */
+  function confirmDialog(opt) {
+    return new Promise(function (resolve) {
+      var prev = document.activeElement;
+      function close(v) { document.removeEventListener('keydown', onKey); back.remove(); if (prev && prev.focus) prev.focus(); resolve(v); }
+      function onKey(e) { if (e.key === 'Escape') close(false); }
+      var okBtn = el('button', { type: 'button', class: 'btn ' + (opt.danger ? 'btn-danger solid' : 'btn-primary'), onclick: function () { close(true); } }, opt.ok || 'はい');
+      var actions = el('div', { class: 'actions' });
+      if (opt.cancel !== null) actions.appendChild(el('button', { type: 'button', class: 'btn btn-quiet', onclick: function () { close(false); } }, opt.cancel || 'やめる'));
+      actions.appendChild(okBtn);
+      var box = el('div', { class: 'dialog', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'kit-dlg-t' },
+        el('h3', { id: 'kit-dlg-t' }, opt.title || '確認'),
+        typeof opt.body === 'string' ? el('p', null, opt.body) : opt.body,
+        actions);
+      var back = el('div', { class: 'dialog-back', onclick: function (e) { if (e.target === back) close(false); } }, box);
+      var shown = $('#kit-toast');
+      document.body.appendChild(back); document.addEventListener('keydown', onKey); okBtn.focus();
+      /* 出ていたトーストの扱い。同じ操作で出たばかりのもの（0.5秒以内。例：保存の知らせ → すぐお知らせのダイアログ）だけ、閉じたあとに同じ長さで出し直す。
+         それより前から出ていたものは、隠すだけにする（閉じたあとに古い知らせが出て、いまの画面と食いちがわないように） */
+      if (shown && !shown.hidden && shown.textContent) {
+        if (Date.now() - toastAt < 500) toast(shown.textContent, toastMs);
+        else { shown.hidden = true; clearTimeout(toastTimer); }
+      }
+    });
+  }
+  function info(opt) { return confirmDialog({ title: opt.title, body: opt.body, ok: opt.ok || '閉じる', cancel: null }); }
+
+  /* ---- 保存（localStorage）。同じドメインの別アプリとぶつからないよう、必ず appId つきのキーを使う。
+         localStorage.clear() は絶対に使わない（ほかのアプリの記録まで消えるため） ---- */
+  function lsGet(key) { try { var s = localStorage.getItem(key); return s == null ? null : JSON.parse(s); } catch (e) { return null; } }
+  function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; } }
+  function lsDel(key) { try { localStorage.removeItem(key); } catch (e) { } }
+  /* createStore({appId:'bp-diary', version:1, empty:function(){...}, demo:function(){...}, migrate:function(old){...}})
+     → { data, save(), replace(obj), reset(), reload(), meta, saveMeta(), dataKey, metaKey }
+     ?demo のときは demo() のデータをメモリ上だけで使い、保存しない。 */
+  function createStore(opt) {
+    var dataKey = 'ftzhc:' + opt.appId + ':data', metaKey = 'ftzhc:' + opt.appId + ':meta';
+    var store = { appId: opt.appId, isDemo: isDemo, data: null, meta: null };
+    function fresh() { var d = opt.empty(); d.version = opt.version; return d; }
+    if (isDemo) { store.data = opt.demo ? opt.demo() : fresh(); store.data.version = opt.version; store.meta = { firstUseAt: Date.now(), lastExportAt: Date.now(), lastNudgeAt: Date.now() }; }
+    else {
+      load();
+      if (!store.meta.firstUseAt) { store.meta.firstUseAt = Date.now(); lsSet(metaKey, store.meta); }
+    }
+    /* 保存してある内容を読む。こわれた値（オブジェクトでないもの）は使わず、空の形から始める */
+    function load() {
+      var raw = lsGet(dataKey), d = null, m = lsGet(metaKey);
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) { try { d = opt.migrate ? opt.migrate(raw) : raw; } catch (e) { d = null; } }
+      if (!d || typeof d !== 'object') d = fresh();
+      d.version = opt.version;
+      store.data = d;
+      store.meta = (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+    }
+    store.dataKey = dataKey; store.metaKey = metaKey;
+    /* ほかのタブ・窓で保存された内容を読み直す（古い画面からの保存で、新しい記録を上書きしないため）。?demo では何もしない */
+    store.reload = function () {
+      if (isDemo || saveFailed) return;   /* 保存できていない内容がメモリにあるときは、読み直しで消さない */
+      try { localStorage.getItem(dataKey); } catch (e) { return; }   /* 保存場所が読めない設定のときも、いまの内容をそのまま使う */
+      load();
+    };
+    var saveFailed = false;
+    store.save = function () {
+      if (isDemo) return true;
+      var ok = lsSet(dataKey, store.data);
+      saveFailed = !ok;
+      if (!ok) toast('保存できませんでした。端末の空き容量や、ブラウザの設定（プライベートモードなど）をご確認ください。', 6000);
+      else requestPersist();
+      return ok;
+    };
+    store.saveMeta = function () { if (!isDemo) lsSet(metaKey, store.meta); };
+    store.replace = function (obj) { store.data = opt.migrate ? opt.migrate(obj) : obj; store.data.version = opt.version; return store.save(); };
+    store.reset = function () { store.data = fresh(); if (!isDemo) { lsDel(dataKey); } };
+    return store;
+  }
+  var persistAsked = false;
+  function requestPersist() {
+    if (persistAsked || isDemo) return; persistAsked = true;
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { }); } catch (e) { }
+  }
+
+  /* ---- 書き出し・読み込み ---- */
+  function download(filename, text, mime) {
+    var blob = new Blob([text], { type: mime || 'application/octet-stream' });
+    var url = URL.createObjectURL(blob);
+    var a = el('a', { href: url, download: filename }); document.body.appendChild(a); a.click();
+    setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 1000);
+  }
+  /* 書き出しファイルの形: { app:'bp-diary', formatVersion:1, exportedAt:'ISO', data:{...} } */
+  function exportJson(store, label) {
+    var payload = { app: store.appId, formatVersion: 1, exportedAt: new Date().toISOString(), data: store.data };
+    download((label || store.appId) + '_' + today() + '.json', JSON.stringify(payload, null, 2), 'application/json');
+    store.meta.lastExportAt = Date.now(); store.saveMeta();
+  }
+  /* 読み込み。違うアプリのファイルや壊れたファイルは reject（message は日本語）。中身の検証は validate(data) で行い、だめなら理由の文字列を返す */
+  function importJsonFile(file, appId, validate) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error('ファイルが選ばれていません。')); return; }
+      if (file.size > 5 * 1024 * 1024) { reject(new Error('ファイルが大きすぎます。')); return; }
+      var r = new FileReader();
+      r.onerror = function () { reject(new Error('ファイルを読めませんでした。')); };
+      r.onload = function () {
+        var obj;
+        try { obj = JSON.parse(String(r.result)); } catch (e) { reject(new Error('このファイルは読み込めません（形式が違います）。')); return; }
+        if (!obj || typeof obj !== 'object' || obj.app !== appId || !obj.data || typeof obj.data !== 'object') { reject(new Error('このアプリの書き出しファイルではありません。')); return; }
+        if (validate) { var why = validate(obj.data); if (why) { reject(new Error(why)); return; } }
+        resolve(obj.data);
+      };
+      r.readAsText(file);
+    });
+  }
+  function csvCell(v) { var s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  function toCsv(rows) { return '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n'; }
+  /* 月に1回ほど書き出しを促すか。hasRecords は記録が1件でもあるか */
+  function backupDue(store, hasRecords, days) {
+    if (isDemo || !hasRecords) return false;
+    var span = (days || 30) * 86400000, now = Date.now(), m = store.meta;
+    var base = m.lastExportAt || m.firstUseAt || now;
+    if (now - base < span) return false;
+    if (m.lastNudgeAt && now - m.lastNudgeAt < 7 * 86400000) return false;
+    return true;
+  }
+  function backupNudged(store) { store.meta.lastNudgeAt = Date.now(); store.saveMeta(); }
+
+  /* ---- 画面の切り替え（下のタブ）。<nav class="tabbar"> の button[data-view] と <section class="view" data-view="..."> を対応させる ---- */
+  function initTabs(opt) {
+    opt = opt || {};
+    var btns = $$('.tabbar button[data-view]'), views = $$('.view[data-view]');
+    var names = views.map(function (v) { return v.getAttribute('data-view'); });
+    function show(name, silent) {
+      if (names.indexOf(name) < 0) name = names[0];
+      views.forEach(function (v) { v.classList.toggle('is-active', v.getAttribute('data-view') === name); });
+      btns.forEach(function (b) { if (b.getAttribute('data-view') === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+      if (!silent) { try { history.replaceState(null, '', location.pathname + location.search + '#' + name); } catch (e) { } window.scrollTo(0, 0); }
+      if (opt.onShow) opt.onShow(name);
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-view')); }); });
+    show((location.hash || '').replace('#', '') || names[0], true);
+    return { show: show, current: function () { var v = $('.view.is-active'); return v ? v.getAttribute('data-view') : null; } };
+  }
+  /* 指定した view だけを印刷する */
+  function printView(name) {
+    var v = $('.view[data-view="' + name + '"]'); if (!v) return;
+    v.classList.add('is-print');
+    var done = function () { v.classList.remove('is-print'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    setTimeout(function () { window.print(); }, 50);
+  }
+  function isStandalone() { try { return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } }
+  function showDemoBanner() {
+    if (!isDemo) return;
+    var b = el('div', { class: 'demo-banner', role: 'status' }, '見本データを表示中（保存されません）');
+    var app = $('.app'); if (app) app.insertBefore(b, app.firstChild);
+  }
+  /* ホーム画面への追加の説明（3アプリ共通の文面） */
+  function homeGuide() {
+    return el('div', { class: 'stack' },
+      el('p', { class: 'lead' }, 'ホーム画面に追加すると、アプリのようにすぐ開けます。iPhoneでは、ホーム画面から開いて使うほうが記録が消えにくくなります。'),
+      el('details', { class: 'acc', open: true }, el('summary', null, 'iPhone・iPad（Safari）'),
+        el('div', { class: 'acc-body' }, el('ol', { class: 'steps' },
+          el('li', null, 'Safariでこのページを開きます。'),
+          el('li', null, '画面の下（または上）にある「共有」ボタン（四角から上向きの矢印が出ているマーク）を押します。'),
+          el('li', null, '出てきた一覧から「ホーム画面に追加」を選びます。'),
+          el('li', null, '右上の「追加」を押します。ホーム画面にアイコンができます。')))),
+      el('details', { class: 'acc' }, el('summary', null, 'Android（Chrome）'),
+        el('div', { class: 'acc-body' }, el('ol', { class: 'steps' },
+          el('li', null, 'Chromeでこのページを開きます。'),
+          el('li', null, '右上の「︙」（点が3つ縦に並んだマーク）を押します。'),
+          el('li', null, '「ホーム画面に追加」（または「アプリをインストール」）を選びます。'),
+          el('li', null, '「追加」を押します。ホーム画面にアイコンができます。')))),
+      el('p', { class: 'small' }, '記録はこのスマホの中だけに保存されます。機種変更の前や、ブラウザの履歴・データを消す前には、「設定」の「記録を書き出す」でファイルに保存してください。'));
+  }
+
+  return {
+    isDemo: isDemo, WD: WD,
+    pad2: pad2, ymd: ymd, parseYmd: parseYmd, isYmd: isYmd, today: today, addDays: addDays, diffDays: diffDays, ymOf: ymOf, addMonths: addMonths,
+    daysInMonth: daysInMonth, monthDays: monthDays, weekday: weekday, wdJa: wdJa, jpDate: jpDate, jpShort: jpShort, jpMonth: jpMonth, nowHm: nowHm,
+    normalizeDigits: normalizeDigits, toInt: toInt, toNum: toNum, mean: mean, round: round,
+    $: $, $$: $$, esc: esc, el: el, clear: clear, svg: svg,
+    toast: toast, confirm: confirmDialog, info: info,
+    createStore: createStore, requestPersist: requestPersist,
+    download: download, exportJson: exportJson, importJsonFile: importJsonFile, toCsv: toCsv, backupDue: backupDue, backupNudged: backupNudged,
+    initTabs: initTabs, printView: printView, isStandalone: isStandalone, showDemoBanner: showDemoBanner, homeGuide: homeGuide
+  };
+})();
+/* ===== KIT:JS:END ===== */
+
+/* ===== LOGIC:BEGIN （計算だけ。画面に触らない） ===== */
+var Logic = (function () {
+  'use strict';
+  var W = CONFIG.weather;
+  var MAX_HOURS = 2400;      /* 1回の応答で受けとる1時間値の上限（92日＋4日ぶんより少し多い） */
+  var MAX_DAYS = 5000;       /* 保存・読み込みで受けつける日数の上限（約13年ぶん） */
+  var MAX_CACHE_HOURS = 400; /* 端末に残す1時間値の上限 */
+  var P_MIN = 850, P_MAX = 1100; /* 気圧として受けつける範囲（hPa）。外れた値は「欠け」として扱う */
+
+  /* ---- 数 ---- */
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+  function r1(v) { return isNum(v) ? Math.round(v * 10) / 10 : null; }
+  function r2(v) { return isNum(v) ? Math.round(v * 100) / 100 : null; }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function isObj(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
+  function clean(v, lo, hi) { return (isNum(v) && v >= lo && v <= hi) ? v : null; }
+  function isLevel(v) { return v === 0 || v === 1 || v === 2 || v === 3; }
+  /* 表示用の数字。fmtHpa(1025.44) → '1025.4'、fmtDiff(-3.24) → '−3.2'、fmtDiff(2) → '+2.0'。値がなければ '' */
+  function fmtHpa(v) { return isNum(v) ? r1(v).toFixed(1) : ''; }
+  function fmtDiff(v) { if (!isNum(v)) return ''; var x = r1(v); return (x < 0 ? '−' : (x > 0 ? '+' : '')) + Math.abs(x).toFixed(1); }
+
+  /* ---- 時刻。天気データの時刻は「YYYY-MM-DDTHH」という文字のまま扱う（端末の時刻帯に左右されないように） ---- */
+  /* 日本時間の「今」。ms（Date.now() の値）に9時間を足して、UTC の部品を読む */
+  function jstNow(ms) {
+    var d = new Date(ms + 9 * 3600000);
+    var date = d.getUTCFullYear() + '-' + Kit.pad2(d.getUTCMonth() + 1) + '-' + Kit.pad2(d.getUTCDate());
+    return { date: date, hour: d.getUTCHours(), minute: d.getUTCMinutes(), key: date + 'T' + Kit.pad2(d.getUTCHours()) };
+  }
+  /* 日本時間の日付が次に変わるまでのミリ秒（1〜86400000） */
+  function msToNextDay(ms) { var DAY = 86400000, r = (((ms + 9 * 3600000) % DAY) + DAY) % DAY; return DAY - r; }
+  function hourKey(date, hour) { return date + 'T' + Kit.pad2(hour); }
+  function isHourKey(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}$/.test(s) && Kit.isYmd(s.slice(0, 10)) && +s.slice(11, 13) <= 23; }
+  /* shiftKey('2027-01-01T03', -6) → '2026-12-31T21' */
+  function shiftKey(key, deltaHours) {
+    var date = key.slice(0, 10), total = (+key.slice(11, 13)) + deltaHours;
+    var dayShift = Math.floor(total / 24), hour = total - dayShift * 24;
+    return hourKey(dayShift ? Kit.addDays(date, dayShift) : date, hour);
+  }
+
+  /* ---- 地域 ---- */
+  function placeById(id) {
+    var i, ps = CONFIG.places;
+    for (i = 0; i < ps.length; i++) if (ps[i].id === id) return ps[i];
+    for (i = 0; i < ps.length; i++) if (ps[i].id === CONFIG.defaultPlaceId) return ps[i];
+    return ps[0];
+  }
+  function isPlaceId(id) { return typeof id === 'string' && CONFIG.places.some(function (p) { return p.id === id; }); }
+  function placeLabel(id) { return placeById(id).name + CONFIG.placeSuffix; }
+  /* 取得先のアドレス。送るのは、選んだ都市の緯度・経度と、取得する項目・期間（何日分か）・時刻帯・モデルの指定だけ */
+  function buildUrl(place, pastDays) {
+    var pd = Math.max(0, Math.min(W.pastDaysMax, Math.round(isNum(pastDays) ? pastDays : W.pastDaysMin)));
+    return W.endpoint + '?latitude=' + place.lat.toFixed(2) + '&longitude=' + place.lon.toFixed(2) +
+      '&hourly=' + W.hourlyVars + '&past_days=' + pd + '&forecast_days=' + W.forecastDays +
+      '&timezone=' + encodeURIComponent(W.timezone) + '&models=' + W.model;
+  }
+
+  /* ---- 天気データの応答を検証して、内部の形に直す ----
+     内部の形: { time:['YYYY-MM-DDTHH',...], pressure:[数|null,...], temp:[...], humidity:[...], precip:[...] }（どれも同じ長さ） */
+  function emptyHourly() { return { time: [], pressure: [], temp: [], humidity: [], precip: [] }; }
+  function parseWeather(json) {
+    function fail(reason) { return { ok: false, reason: reason, hourly: null }; }
+    if (!isObj(json)) return fail('shape');
+    if (json.error) return fail('error');
+    if (json.utc_offset_seconds != null && json.utc_offset_seconds !== 32400) return fail('timezone');
+    var h = json.hourly;
+    if (!isObj(h) || !Array.isArray(h.time) || !Array.isArray(h.pressure_msl)) return fail('shape');
+    var t = h.time, p = h.pressure_msl;
+    var te = Array.isArray(h.temperature_2m) ? h.temperature_2m : [], hu = Array.isArray(h.relative_humidity_2m) ? h.relative_humidity_2m : [], pr = Array.isArray(h.precipitation) ? h.precipitation : [];
+    var n = Math.min(t.length, p.length, MAX_HOURS), out = emptyHourly(), seen = {}, valid = 0, i;
+    for (i = 0; i < n; i++) {
+      var s = t[i];
+      if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:00$/.test(s)) continue;
+      var key = s.slice(0, 13);
+      if (!isHourKey(key) || seen[key]) continue;
+      seen[key] = true;
+      var pv = clean(p[i], P_MIN, P_MAX);
+      if (pv != null) valid++;
+      out.time.push(key); out.pressure.push(pv);
+      out.temp.push(clean(te[i], -60, 60)); out.humidity.push(clean(hu[i], 0, 100)); out.precip.push(clean(pr[i], 0, 500));
+    }
+    if (valid < 24) return fail('few');
+    return { ok: true, reason: '', hourly: out, valid: valid };
+  }
+  /* 端末に保存してあった1時間値（cache.hourly）を検証する。だめなら null */
+  function cleanHourly(h) {
+    if (!isObj(h) || !Array.isArray(h.time) || !Array.isArray(h.pressure)) return null;
+    var n = Math.min(h.time.length, h.pressure.length, MAX_CACHE_HOURS), out = emptyHourly(), seen = {}, i;
+    var te = Array.isArray(h.temp) ? h.temp : [], hu = Array.isArray(h.humidity) ? h.humidity : [], pr = Array.isArray(h.precip) ? h.precip : [];
+    for (i = 0; i < n; i++) {
+      var key = h.time[i];
+      if (!isHourKey(key) || seen[key]) continue;
+      seen[key] = true;
+      out.time.push(key); out.pressure.push(clean(h.pressure[i], P_MIN, P_MAX));
+      out.temp.push(clean(te[i], -60, 60)); out.humidity.push(clean(hu[i], 0, 100)); out.precip.push(clean(pr[i], 0, 500));
+    }
+    return out.time.length ? out : null;
+  }
+  function indexMap(hourly) { var m = {}, i; for (i = 0; i < hourly.time.length; i++) m[hourly.time[i]] = i; return m; }
+  /* fromDate（YYYY-MM-DD）以降だけを残す（端末に保存する量を小さくするため） */
+  function trimHourly(hourly, fromDate) {
+    var out = emptyHourly(), i;
+    for (i = 0; i < hourly.time.length && out.time.length < MAX_CACHE_HOURS; i++) {
+      if (hourly.time[i].slice(0, 10) < fromDate) continue;
+      out.time.push(hourly.time[i]); out.pressure.push(hourly.pressure[i]);
+      out.temp.push(hourly.temp[i]); out.humidity.push(hourly.humidity[i]); out.precip.push(hourly.precip[i]);
+    }
+    return out;
+  }
+  /* startKey から hours 個ぶんの気圧を、時刻順にならべる（グラフ用。無い時刻は null） */
+  function windowValues(hourly, startKey, hours) {
+    var m = indexMap(hourly), out = [], i, key = startKey;
+    for (i = 0; i < hours; i++) { var j = m[key]; out.push(j == null ? null : (isNum(hourly.pressure[j]) ? hourly.pressure[j] : null)); key = shiftKey(key, 1); }
+    return out;
+  }
+  /* グラフのたての目もり。値がなければ null */
+  function axisScale(vals) {
+    var a = (vals || []).filter(isNum);
+    if (!a.length) return null;
+    var lo = Math.min.apply(null, a), hi = Math.max.apply(null, a), range = hi - lo;
+    var step = range <= 6 ? 2 : (range <= 16 ? 4 : (range <= 40 ? 10 : 20));
+    var min = Math.floor(lo / step) * step, max = Math.ceil(hi / step) * step;
+    if (max - min < 2 * step) { if (hi - min > max - lo) max += step; else min -= step; }
+    if (max - min < 2 * step) max += step;
+    var ticks = [], v;
+    for (v = min; v <= max + 1e-9; v += step) ticks.push(v);
+    return { min: min, max: max, step: step, ticks: ticks };
+  }
+
+  /* ---- 日ごとのまとめ ----
+     その日の1時間値（欠けを除く）が minHours 個以上あるときだけ、平均（mean）と 6時間の差のいちばん小さい値（b）を出す。
+     { 'YYYY-MM-DD': { n, nDiff, mean, lo, hi, b, bHour, tLo, tHi, hLo, hHi, rainMax } } */
+  function summarizeDays(hourly, minHours) {
+    var mh = isNum(minHours) ? minHours : W.minHoursPerDay, out = {};
+    if (!hourly || !Array.isArray(hourly.time)) return out;
+    var map = indexMap(hourly), acc = {}, i;
+    function range(d, lo, hi, v) { if (!isNum(v)) return; if (d[lo] == null || v < d[lo]) d[lo] = v; if (d[hi] == null || v > d[hi]) d[hi] = v; }
+    for (i = 0; i < hourly.time.length; i++) {
+      var key = hourly.time[i], date = key.slice(0, 10);
+      var d = acc[date] || (acc[date] = { n: 0, sum: 0, lo: null, hi: null, b: null, bHour: null, nDiff: 0, tLo: null, tHi: null, hLo: null, hHi: null, rainMax: null });
+      var p = hourly.pressure[i];
+      if (isNum(p)) {
+        d.n++; d.sum += p; range(d, 'lo', 'hi', p);
+        var j = map[shiftKey(key, -6)], q = (j == null) ? null : hourly.pressure[j];
+        if (isNum(q)) { d.nDiff++; if (d.b == null || p - q < d.b) { d.b = p - q; d.bHour = +key.slice(11, 13); } }
+      }
+      range(d, 'tLo', 'tHi', hourly.temp ? hourly.temp[i] : null);
+      range(d, 'hLo', 'hHi', hourly.humidity ? hourly.humidity[i] : null);
+      var rn = hourly.precip ? hourly.precip[i] : null;
+      if (isNum(rn) && (d.rainMax == null || rn > d.rainMax)) d.rainMax = rn;
+    }
+    Object.keys(acc).forEach(function (date) {
+      var d = acc[date], okDay = d.n >= mh && d.n > 0;
+      out[date] = { n: d.n, nDiff: d.nDiff, mean: okDay ? r2(d.sum / d.n) : null, lo: d.lo, hi: d.hi, b: okDay ? r1(d.b) : null, bHour: okDay ? d.bHour : null,
+        tLo: d.tLo, tHi: d.tHi, hLo: d.hLo, hHi: d.hHi, rainMax: d.rainMax };
+    });
+    return out;
+  }
+
+  /* ---- 目安の段階 ----
+     a = 次の日の平均 − その日の平均、b = 6時間の差のいちばん小さい値。rule = {a1,a2,b1,b2}（下がり幅。正の数）
+     2 = 強めの注意、1 = 注意、0 = 下がり方は小さめ（下がり幅が数値に届かない。気圧が上がる日もここに入る）、null = 計算できない。気圧が上がるほうは見ない。 */
+  function levelOf(a, b, rule) {
+    var ha = isNum(a), hb = isNum(b);
+    if (!rule || (!ha && !hb)) return null;
+    if ((ha && a <= -rule.a2) || (hb && b <= -rule.b2)) return 2;
+    if ((ha && a <= -rule.a1) || (hb && b <= -rule.b1)) return 1;
+    return 0;
+  }
+  /* その段階になったきっかけ。'a' = 日ごとの平均の差だけ、'b' = 6時間の差だけ、'ab' = 両方、null = 段階が 0 か、計算できない */
+  function triggerOf(a, b, rule, level) {
+    if (!rule || level == null || level < 1) return null;
+    var ka = level >= 2 ? rule.a2 : rule.a1, kb = level >= 2 ? rule.b2 : rule.b1;
+    var ha = isNum(a) && a <= -ka, hb = isNum(b) && b <= -kb;
+    return (ha && hb) ? 'ab' : (ha ? 'a' : (hb ? 'b' : null));
+  }
+  function ruleFor(sensitivity) { var ps = CONFIG.attention.rules; return has(ps, sensitivity) ? ps[sensitivity] : ps[CONFIG.attention.defaultSensitivity]; }
+
+  /* その日の平均。端末にためた確定の値（days[date].w）があればそれを、なければ今回取得した値（live）を使う */
+  function meanOf(days, date, live, livePlace) {
+    var e = days && has(days, date) ? days[date] : null;
+    if (e && e.w && isNum(e.w.m)) return { m: e.w.m, pl: e.w.pl || null, stored: true };
+    if (live && has(live, date) && isNum(live[date].mean)) return { m: live[date].mean, pl: livePlace || null, stored: false };
+    return null;
+  }
+  /* 1日ぶんの情報（頭痛、気圧の平均、指標A・B、段階）。live は summarizeDays の結果（なければ null） */
+  function dayInfo(days, date, live, livePlace, rule) {
+    var e = days && has(days, date) ? days[date] : null;
+    var cur = meanOf(days, date, live, livePlace), nxt = meanOf(days, Kit.addDays(date, 1), live, livePlace);
+    var a = (cur && nxt && cur.pl === nxt.pl) ? r1(nxt.m - cur.m) : null, b = null, lo = null;
+    if (cur && cur.stored) { b = isNum(e.w.b) ? e.w.b : null; lo = isNum(e.w.lo) ? e.w.lo : null; }
+    else if (cur) { b = isNum(live[date].b) ? live[date].b : null; lo = isNum(live[date].lo) ? live[date].lo : null; }
+    var level = levelOf(a, b, rule);
+    return { date: date, headache: (e && isLevel(e.headache)) ? e.headache : null, mean: cur ? cur.m : null, lo: lo, a: a, b: b,
+      level: level, by: triggerOf(a, b, rule, level), ref: a == null && b != null, place: cur ? cur.pl : null, stored: !!(cur && cur.stored) };
+  }
+  /* ふりかえり用の1日ぶんの情報。「次の日との差」が出せない日（次の日の値がまだない日、地域を変えた前の日）は、
+     6時間の差だけで段階を決めず、段階なし（level = null、ref = true）にする。
+     （きょうの画面の「あさって」は、6時間の差だけの「参考」と明示して出す。ふりかえり・重なりの数・CSV では、同じ決め方の日だけをならべる） */
+  function reviewInfo(days, date, live, livePlace, rule) {
+    var o = dayInfo(days, date, live, livePlace, rule);
+    if (o.ref) { o.level = null; o.by = null; }
+    return o;
+  }
+  /* きょう・あす・あさっての目安 */
+  function outlook(days, today, live, livePlace, rule) {
+    return [0, 1, 2].map(function (k) { var o = dayInfo(days, Kit.addDays(today, k), live, livePlace, rule); o.offset = k; return o; });
+  }
+  /* 月の一覧。きょうより先の日は、気圧の欄を空にする（ふりかえりは、すぎた日を見る画面のため） */
+  function monthRows(days, ym, today, live, livePlace, rule) {
+    return Kit.monthDays(ym).map(function (date) {
+      if (date > today) return { date: date, headache: null, mean: null, lo: null, a: null, b: null, level: null, ref: false, place: null, stored: false, future: true };
+      var o = reviewInfo(days, date, live, livePlace, rule); o.future = false; return o;
+    });
+  }
+  function monthStats(rows) {
+    var s = { recorded: 0, headacheDays: 0, strongDays: 0, attentionDays: 0, levelDays: 0 };
+    (rows || []).forEach(function (r) {
+      if (r.headache != null) { s.recorded++; if (r.headache >= 1) s.headacheDays++; if (r.headache >= 3) s.strongDays++; }
+      if (r.level != null) { s.levelDays++; if (r.level >= 1) s.attentionDays++; }
+    });
+    return s;
+  }
+  /* 重なりの数。頭痛を記入していて、目安の段階も出せる日だけを数える（きょうまで）。
+     端末にためた確定の値だけで数える（今回取得した値は使わない。電波のあるなしで、数が変わらないように）。
+     このため、きのうの分は、きょうの値が確定する次の日から数に入る。
+     none = 頭痛「なし」と記入した日。頭痛があった日だけを記入していると「注意の日はいつも頭痛」と見えてしまうので、minNone 日以上あるときだけ ok にする */
+  function overlap(days, today, rule, minDays, minGroup, minNone) {
+    var res = { ok: false, recorded: 0, none: 0, hi: { days: 0, headache: 0 }, lo: { days: 0, headache: 0 }, from: null, to: null };
+    Object.keys(days || {}).sort().forEach(function (date) {
+      if (!Kit.isYmd(date) || date > today) return;
+      var o = reviewInfo(days, date, null, null, rule);
+      if (o.headache == null || o.level == null) return;
+      var g = o.level >= 1 ? res.hi : res.lo;
+      g.days++; if (o.headache >= 1) g.headache++; else res.none++;
+      res.recorded++; if (!res.from) res.from = date; res.to = date;
+    });
+    res.ok = res.recorded >= minDays && res.hi.days >= minGroup && res.lo.days >= minGroup && res.none >= (isNum(minNone) ? minNone : 0);
+    return res;
+  }
+
+  /* ---- グラフに印を付ける区間：6時間の差が −threshold 以下になる時刻 t について、[t−6, t] をつないだもの ----
+     startKey から hours 個ぶんを見る。返り値の startPos・endPos は startKey からの時間数（startPos は負のこともある） */
+  function dropSegments(hourly, threshold, startKey, hours) {
+    var segs = [], cur = null, i, key = startKey;
+    if (!hourly || !isNum(threshold) || threshold <= 0) return segs;
+    var m = indexMap(hourly);
+    for (i = 0; i < hours; i++) {
+      var j = m[key], k = m[shiftKey(key, -6)];
+      var p = j == null ? null : hourly.pressure[j], q = k == null ? null : hourly.pressure[k];
+      if (isNum(p) && isNum(q)) {
+        var df = r1(p - q);
+        if (df <= -threshold) {
+          if (cur && i - 6 <= cur.endPos) { cur.endPos = i; if (-df > cur.drop) cur.drop = -df; }
+          else { if (cur) segs.push(cur); cur = { startPos: i - 6, endPos: i, drop: -df }; }
+        }
+      }
+      key = shiftKey(key, 1);
+    }
+    if (cur) segs.push(cur);
+    segs.forEach(function (s) { s.startKey = shiftKey(startKey, s.startPos); s.endKey = shiftKey(startKey, s.endPos); });
+    return segs;
+  }
+
+  /* ---- ためる記録（すぎた日の確定値） ----
+     きょうより前の日で、その日の24個と、6時間の差24個がすべてそろった日だけを確定として返す。
+     { 'YYYY-MM-DD': { m:平均, lo:いちばん低い値, b:6時間の差のいちばん小さい値, pl:地域 } } */
+  function pastDayRecords(hourly, today, placeId) {
+    var sum = summarizeDays(hourly, 24), out = {};
+    Object.keys(sum).forEach(function (date) {
+      var s = sum[date];
+      if (date < today && s.n === 24 && s.nDiff === 24 && isNum(s.mean) && isNum(s.b)) out[date] = { m: s.mean, lo: s.lo, b: s.b, pl: placeId };
+    });
+    return out;
+  }
+  /* まだ確定値のない日にだけ書きこむ（すでにある日は書きかえない）。足した日数を返す */
+  function mergeDayRecords(days, recs) {
+    var n = 0;
+    Object.keys(recs || {}).forEach(function (date) {
+      if (has(days, date) && days[date].w) return;
+      if (!has(days, date)) days[date] = {};
+      days[date].w = recs[date]; n++;
+    });
+    return n;
+  }
+  /* 何日さかのぼって取るか。いちばん新しい確定値の日から、きょうまでを埋められる日数 */
+  function neededPastDays(days, today) {
+    var k;
+    for (k = 1; k <= W.pastDaysMax; k++) {
+      var date = Kit.addDays(today, -k);
+      if (days && has(days, date) && days[date].w) return Math.max(W.pastDaysMin, Math.min(W.pastDaysMax, k + 1));
+    }
+    return Math.max(W.pastDaysMin, Math.min(W.pastDaysMax, W.pastDaysFirst));
+  }
+
+  /* ---- 取得の間隔 ---- */
+  /* has: この地域の保存済みデータがある／fresh: 取り直さなくてよい／usable: 目安を出してよい新しさ／full: あさっての分の値がそろっている */
+  function cacheState(cache, placeId, nowMs) {
+    var st = { has: false, fresh: false, usable: false, full: false, ageMs: null };
+    if (!cache || cache.placeId !== placeId || !isNum(cache.fetchedAt) || !cache.hourly) return st;
+    st.has = true; st.ageMs = nowMs - cache.fetchedAt;
+    var age = Math.abs(st.ageMs);
+    /* あさっての分の値がそろっていない結果（日付が変わってすぐの時間に取得したものなど）は、短い時間で取り直す */
+    var d2 = Kit.addDays(jstNow(nowMs).date, 2), n2 = 0, i, t = cache.hourly.time, p = cache.hourly.pressure;
+    if (Array.isArray(t) && Array.isArray(p)) for (i = 0; i < t.length; i++) if (typeof t[i] === 'string' && t[i].slice(0, 10) === d2 && isNum(p[i])) n2++;
+    st.full = n2 >= W.minHoursPerDay;
+    var keep = (st.full || !isNum(W.cacheMinutesShort)) ? W.cacheMinutes : Math.min(W.cacheMinutes, W.cacheMinutesShort);
+    /* 日本時間の日付が変わったら、取り直す（あさっての分まで入るようにするため） */
+    st.fresh = st.ageMs >= 0 && age < keep * 60000 && jstNow(cache.fetchedAt).date === jstNow(nowMs).date;
+    st.usable = age < W.staleHours * 3600000;
+    return st;
+  }
+  /* 「更新」をあと何ミリ秒待つか（0 なら押せる） */
+  function refreshWaitMs(lastTryAt, nowMs) {
+    if (!isNum(lastTryAt) || lastTryAt <= 0) return 0;
+    var d = nowMs - lastTryAt;
+    if (d < 0) return 0;
+    return Math.max(0, W.minRefreshSeconds * 1000 - d);
+  }
+
+  /* ---- 頭痛の記録 ---- */
+  /* v は 0〜3、または null（消す）。先の日・おかしな日付・おかしな値は書かずに false を返す */
+  function setHeadache(days, date, v, today) {
+    if (!Kit.isYmd(date) || date > today) return false;
+    if (v == null) {
+      if (has(days, date)) { delete days[date].headache; if (!days[date].w) delete days[date]; }
+      return true;
+    }
+    if (!isLevel(v)) return false;
+    if (!has(days, date)) days[date] = {};
+    days[date].headache = v;
+    return true;
+  }
+  function hasHeadacheRecords(days) { return Object.keys(days || {}).some(function (d) { return isLevel(days[d].headache); }); }
+
+  /* ---- 保存データ ---- */
+  function emptyData() {
+    return { settings: { placeId: placeById(CONFIG.defaultPlaceId).id, sensitivity: CONFIG.attention.defaultSensitivity, showAttention: true, started: false },
+      cache: null, net: { lastTryAt: 0 }, days: {} };
+  }
+  function okDate(date) { return Kit.isYmd(date) && date >= '2000-01-01' && date <= '2100-12-31'; }
+  function cleanDay(e) {
+    if (!isObj(e)) return null;
+    var o = {}, any = false;
+    if (isLevel(e.headache)) { o.headache = e.headache; any = true; }
+    if (isObj(e.w) && isNum(e.w.m) && e.w.m >= P_MIN && e.w.m <= P_MAX) {
+      o.w = { m: r2(e.w.m), lo: clean(e.w.lo, P_MIN, P_MAX), b: (isNum(e.w.b) && e.w.b >= -100 && e.w.b <= 100) ? r1(e.w.b) : null, pl: isPlaceId(e.w.pl) ? e.w.pl : null };
+      any = true;
+    }
+    return any ? o : null;
+  }
+  /* 保存してあったデータ・読み込んだファイルを、正しい形に直す（想定外のものは捨てる）。決して例外を出さない */
+  function sanitize(raw) {
+    var d = emptyData();
+    try {
+      if (!isObj(raw)) return d;
+      var s = isObj(raw.settings) ? raw.settings : {};
+      if (isPlaceId(s.placeId)) d.settings.placeId = s.placeId;
+      if (typeof s.sensitivity === 'string' && has(CONFIG.attention.rules, s.sensitivity)) d.settings.sensitivity = s.sensitivity;
+      if (typeof s.showAttention === 'boolean') d.settings.showAttention = s.showAttention;
+      if (typeof s.started === 'boolean') d.settings.started = s.started;
+      if (isObj(raw.days)) {
+        var keys = Object.keys(raw.days), n = 0, i;
+        for (i = 0; i < keys.length && i < MAX_DAYS * 4 && n < MAX_DAYS; i++) {
+          if (!okDate(keys[i])) continue;
+          var e = cleanDay(raw.days[keys[i]]);
+          if (e) { d.days[keys[i]] = e; n++; }
+        }
+      }
+      var c = raw.cache;
+      if (isObj(c) && isNum(c.fetchedAt) && c.fetchedAt > 0 && isPlaceId(c.placeId)) {
+        var h = cleanHourly(c.hourly);
+        if (h) d.cache = { fetchedAt: c.fetchedAt, placeId: c.placeId, hourly: h };
+      }
+      if (isObj(raw.net) && isNum(raw.net.lastTryAt) && raw.net.lastTryAt > 0) d.net.lastTryAt = raw.net.lastTryAt;
+    } catch (err) { return emptyData(); }
+    return d;
+  }
+  /* 読み込むファイルの中身を調べる。だめなら理由（日本語）を、よければ '' を返す */
+  function validateImport(data) {
+    var X = CONFIG.texts;
+    if (!isObj(data)) return X.importErrShape;
+    if (isNum(data.version) && data.version > CONFIG.dataVersion) return X.importErrNewer;
+    if (!isObj(data.days)) return X.importErrNoDays;
+    var keys = Object.keys(data.days);
+    if (keys.length > MAX_DAYS) return X.importErrTooMany;
+    var sum = importSummary(data);
+    if (keys.length > 0 && sum.days === 0) return X.importErrBadDays;
+    return '';
+  }
+  function importSummary(data) {
+    var d = sanitize(data), keys = Object.keys(d.days), h = 0;
+    keys.forEach(function (k) { if (isLevel(d.days[k].headache)) h++; });
+    return { days: keys.length, headache: h };
+  }
+
+  /* ---- 表計算ソフト用（CSV）の行 ---- */
+  /* 共通部品の Kit.toCsv は、「-」で始まる欄の頭に「'」を付ける（表計算ソフトで式として動かないようにするため）。
+     マイナスの数字までそうなると読みにくいので、マイナスの数字は頭に空白を1つ入れた文字にして渡す */
+  function csvNum(v) { if (v == null) return ''; return (isNum(v) && v < 0) ? ' ' + v : v; }
+  function csvRows(days, today, live, livePlace, rule, attentionOn) {
+    var HL = CONFIG.headache.levels, AL = CONFIG.attention.levels, X = CONFIG.texts;
+    var head = [X.csvDate, X.csvWeekday, X.csvHeadacheNum + '（' + HL.map(function (h, i) { return i + '=' + h.label; }).join(' ') + '）', X.csvHeadache, X.csvMean, X.csvLow];
+    if (attentionOn) head = head.concat([X.csvA, X.csvB, X.csvLevel]);
+    head.push(X.csvPlace);
+    var rows = [head];
+    Object.keys(days || {}).sort().forEach(function (date) {
+      if (!Kit.isYmd(date) || date > today) return;
+      var o = reviewInfo(days, date, live, livePlace, rule);
+      if (o.headache == null && o.mean == null) return;
+      var r = [date, Kit.wdJa(date), o.headache == null ? '' : o.headache, o.headache == null ? '' : HL[o.headache].label, o.mean == null ? '' : o.mean, o.lo == null ? '' : o.lo];
+      if (attentionOn) r = r.concat([csvNum(o.a), csvNum(o.b), o.level == null ? '' : AL[o.level].name]);
+      r.push(o.place ? placeLabel(o.place) : '');
+      rows.push(r);
+    });
+    return rows;
+  }
+
+  /* ---- 見本データ（?demo）。乱数は使わず、決まった並びで作る。today は日本時間のきょう ---- */
+  /* t = きょうの0時からの時間数。きょうの昼から夜にかけて下がり、あすは低いまま、あさってにかけて戻る並び */
+  function demoPressure(t) {
+    var s;
+    if (t < 12) s = 1020.5 - 0.01 * (t + 48);
+    else if (t < 24) s = 1019.9 - 0.68 * (t - 12);
+    else if (t < 34) s = 1011.74 - 0.05 * (t - 24);
+    else s = 1011.24 + 0.12 * (t - 34);
+    return r1(s + 0.8 * Math.cos(2 * Math.PI * (t - 10) / 12)); /* 1日2回の、ゆるい上下（0.8hPa）を重ねる */
+  }
+  var DEMO_MEAN = [1022, 1021, 1015, 1012, 1016, 1019, 1021, 1022, 1020];       /* 9日でひとめぐりする日平均 */
+  var DEMO_B = [-1.8, -2.4, -4.6, -2.9, -1.5, -1.9, -2.1, -2.2, -2.6];           /* 同じく、6時間の差のいちばん小さい値 */
+  /* 45日前〜おとといの頭痛。目安が「注意」以上の日（10日）のうち4日、そうでない日（32日）のうち9日に頭痛がある並び。
+     見本で「目安がよく当たる」ように見えないよう、差は小さくしてある（重なりは、たまたまのこともある、という説明に合わせる） */
+  var DEMO_HEAD = [0, 2, 0, 0, 1, 0, 0, 0, 2, 0, 0, 1, 0, 0, 3, 0, 0, 1, 0, 0, 3, 0, null, 0, 1, 0, 0, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 2, 0, 1, null, 0, 1];
+  function demoData(today, nowMs) {
+    var d = emptyData(), place = d.settings.placeId, hourly = emptyHourly(), t, k;
+    d.settings.started = true;
+    for (t = -48; t < 96; t++) {
+      var key = shiftKey(hourKey(today, 0), t), hod = ((t % 24) + 24) % 24, on = t < 76; /* 最後の20個は、本物と同じように「値なし」 */
+      hourly.time.push(key);
+      hourly.pressure.push(on ? demoPressure(t) : null);
+      hourly.temp.push(on ? r1(9 + 4 * Math.cos(2 * Math.PI * (hod - 14) / 24) - (t >= 24 && t < 48 ? 2 : 0)) : null);
+      hourly.humidity.push(on ? Math.round(65 - 15 * Math.cos(2 * Math.PI * (hod - 14) / 24) + (t >= 18 && t < 40 ? 15 : 0)) : null);
+      hourly.precip.push(on ? ((t >= 20 && t < 30) ? 1.5 : 0) : null);
+    }
+    d.cache = { fetchedAt: isNum(nowMs) ? nowMs : 0, placeId: place, hourly: hourly };
+    for (k = 0; k < 44; k++) { /* 45日前〜おととい */
+      var date = Kit.addDays(today, k - 45), pos = k % 9, strong = (k >= 18 && k < 27); /* 3めぐり目は、発達した低気圧が通る並び */
+      var m = DEMO_MEAN[pos], b = DEMO_B[pos];
+      if (strong && pos === 2) { m = 1010; b = -6.4; }
+      if (strong && pos === 3) { m = 1009; }
+      d.days[date] = { w: { m: m, lo: r1(m - 2.2 + b / 2), b: b, pl: place } };
+      if (DEMO_HEAD[k] != null) d.days[date].headache = DEMO_HEAD[k];
+    }
+    mergeDayRecords(d.days, pastDayRecords(hourly, today, place)); /* きのうの分は、上の1時間値から本番と同じ計算で作る */
+    setHeadache(d.days, Kit.addDays(today, -1), 0, today);
+    return d;
+  }
+
+  return {
+    isNum: isNum, r1: r1, r2: r2, fmtHpa: fmtHpa, fmtDiff: fmtDiff, isLevel: isLevel,
+    jstNow: jstNow, msToNextDay: msToNextDay, hourKey: hourKey, isHourKey: isHourKey, shiftKey: shiftKey,
+    placeById: placeById, isPlaceId: isPlaceId, placeLabel: placeLabel, buildUrl: buildUrl,
+    parseWeather: parseWeather, cleanHourly: cleanHourly, trimHourly: trimHourly, windowValues: windowValues, axisScale: axisScale,
+    summarizeDays: summarizeDays, levelOf: levelOf, triggerOf: triggerOf, ruleFor: ruleFor, dayInfo: dayInfo, reviewInfo: reviewInfo, outlook: outlook,
+    monthRows: monthRows, monthStats: monthStats, overlap: overlap, dropSegments: dropSegments,
+    pastDayRecords: pastDayRecords, mergeDayRecords: mergeDayRecords, neededPastDays: neededPastDays,
+    cacheState: cacheState, refreshWaitMs: refreshWaitMs, setHeadache: setHeadache, hasHeadacheRecords: hasHeadacheRecords,
+    emptyData: emptyData, sanitize: sanitize, validateImport: validateImport, importSummary: importSummary,
+    csvRows: csvRows, demoData: demoData
+  };
+})();
+/* ===== LOGIC:END ===== */
+
+/* ここから画面のコード */
+(function () {
+  'use strict';
+  var el = Kit.el, $ = Kit.$, sv = Kit.svg;
+  var T = CONFIG.texts, N = CONFIG.notes, AT = CONFIG.attention, HL = CONFIG.headache.levels, RV = CONFIG.review, AB = CONFIG.about;
+
+  function nowJst() { return Logic.jstNow(Date.now()); }
+  var store = Kit.createStore({
+    appId: CONFIG.appId, version: CONFIG.dataVersion, empty: Logic.emptyData, migrate: Logic.sanitize,
+    demo: function () { return Logic.demoData(nowJst().date, Date.now()); }
+  });
+  /* 画面の状態（保存しないもの）。ym＝ふりかえりで見ている月、sel＝ふりかえりで選んでいる日 */
+  /* day＝いま画面に出している「きょう」の日付、introPlace＝「はじめに」でえらんだ地域（「はじめる」を押す前）、focusTo＝描き直したあとにフォーカスを置く場所 */
+  var ui = { view: 'today', ym: Kit.ymOf(nowJst().date), sel: null, scrollPanel: false, loading: false, failed: false, reqId: 0, waitTimer: null,
+    day: nowJst().date, dayTimer: null, introPlace: null, focusTo: null };
+  var tabs = null;
+
+  /* ---------- 小さな道具 ---------- */
+  function fill(tpl, map) { return String(tpl).replace(/\{(\w+)\}/g, function (m, k) { return (map && map[k] != null) ? String(map[k]) : ''; }); }
+  function attnOn() { return AT.enabled === true && store.data.settings.showAttention !== false; }
+  function rule() { return Logic.ruleFor(store.data.settings.sensitivity); }
+  function shortDate(date) { return Kit.jpShort(date) + '（' + Kit.wdJa(date) + '）'; }
+  function dayWord(date, today) { var k = Kit.diffDays(date, today) + 1; return (k >= 0 && k < T.dayWords.length) ? T.dayWords[k] : Kit.jpShort(date) + ' '; }
+  function whenText(ms) { var t = Logic.jstNow(ms); return (+t.date.slice(5, 7)) + '月' + (+t.date.slice(8, 10)) + '日 ' + t.hour + '時' + Kit.pad2(t.minute) + '分'; }
+  /* いま端末にある天気データの状態。usableSum は、目安に使ってよい新しさのときだけ入る */
+  function liveInfo() {
+    var s = store.data.settings, c = store.data.cache;
+    var st = Logic.cacheState(c, s.placeId, Date.now());
+    var sum = st.has ? Logic.summarizeDays(c.hourly) : null;
+    return { st: st, hourly: st.has ? c.hourly : null, sum: sum, usableSum: st.usable ? sum : null, place: s.placeId };
+  }
+  function para(text, cls) { return el('p', cls ? { class: cls } : null, text); }
+  /* 描き直すと、押したボタンそのものが作り直されてフォーカス（読み上げ・キーボードの位置）が消えるので、置き直す。
+     sels は CSS の指定（文字か、その配列）。見つかって、押せる状態の最初の1つに置く */
+  function focusOn(sels) {
+    var list = Array.isArray(sels) ? sels : [sels], i, node;
+    for (i = 0; i < list.length; i++) {
+      node = list[i] ? $(list[i]) : null;
+      if (!node || typeof node.focus !== 'function' || node.disabled || (node.hasAttribute && node.hasAttribute('disabled'))) continue;
+      try { node.focus({ preventScroll: true }); } catch (e) { try { node.focus(); } catch (e2) { } }
+      return;
+    }
+  }
+  /* root の中にフォーカスがあれば、描き直したあとに同じ場所を探すための指定を返す（id か data-fk を付けた部品だけ） */
+  function focusKey(root) {
+    var a = document.activeElement, p = a;
+    while (p && p !== root) p = p.parentNode;
+    if (!a || p !== root || !a.getAttribute) return null;
+    if (a.id) return '#' + a.id;
+    var k = a.getAttribute('data-fk');
+    return k ? '[data-fk="' + k + '"]' : null;
+  }
+  /* いちばん上に出す2行：記録は端末の中だけ／天気の取得のときに送られるもの */
+  function privacyLine() {
+    return [el('p', { class: 'privacy-line first' },
+      sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, sv('rect', { x: 5, y: 11, width: 14, height: 9, rx: 2 }), sv('path', { d: 'M8 11V8a4 4 0 0 1 8 0v3' })),
+      el('span', null, T.privacyLine)),
+    el('p', { class: 'privacy-line' },
+      sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, sv('path', { d: 'M12 15V4M7.5 8.5 12 4l4.5 4.5' }), sv('path', { d: 'M5 14v5h14v-5' })),
+      el('span', null, T.sendLine))];
+  }
+  /* 出典（気圧の数字を出す場所のそばに、いつも出す） */
+  /* withTemp＝気温もいっしょに出している場所では、気温の説明も添える */
+  function sourceBlock(withTemp) {
+    return el('div', { class: 'small stack-s mt' },
+      el('p', null, N.sourceBefore, el('a', { class: 'src-link', href: N.sourceUrl, target: '_blank', rel: 'noopener noreferrer' }, N.sourceLinkText), N.sourceAfter),
+      para(N.model), para(N.grid), (withTemp && N.temp) ? para(N.temp) : null);
+  }
+  function footNotes() {
+    return el('div', { class: 'foot-notes' }, para(N.purpose), para(N.individual), para(N.medicine), para(N.unusual), para(N.urgent), para(N.send));
+  }
+  function levelBadge(level) {
+    if (level == null) return el('span', { class: 'lvl na' }, AT.cannotName);
+    return el('span', { class: 'lvl l' + level }, el('span', { 'aria-hidden': 'true' }, AT.levels[level].mark), AT.levels[level].name);
+  }
+  function headacheMark(v) { return el('span', { class: 'hm h' + v, 'aria-hidden': 'true' }, HL[v].mark); }
+  /* 1つ選ぶボタンのならび。押すと onPick(key) を呼び、選ばれた印をその場で付けかえる */
+  function segGroup(label, options, current, onPick, cols2, fk) {
+    var box = el('div', { class: 'seg' + (cols2 ? ' cols2' : ''), role: 'radiogroup', 'aria-label': label });
+    options.forEach(function (o) {
+      var b = el('button', { type: 'button', role: 'radio', 'aria-checked': o.key === current ? 'true' : 'false', 'data-fk': fk ? fk + o.key : null }, o.label);
+      b.addEventListener('click', function () {
+        Kit.$$('button', box).forEach(function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+        onPick(o.key);
+      });
+      box.appendChild(b);
+    });
+    return box;
+  }
+  function placeSelect(current, onChange) {
+    var sel = el('select', { 'aria-label': T.introPlaceLabel });
+    Object.keys(CONFIG.placeGroups).forEach(function (g) {
+      var og = el('optgroup', { label: CONFIG.placeGroups[g] });
+      CONFIG.places.forEach(function (p) { if (p.group === g) og.appendChild(el('option', { value: p.id }, g === 'all' ? p.pref + '　' + p.name : p.name)); });
+      if (og.firstChild) sel.appendChild(og);
+    });
+    sel.value = Logic.placeById(current).id;
+    if (onChange) sel.addEventListener('change', function () { onChange(sel.value); });
+    return sel;
+  }
+
+  /* ---------- 天気データの取得 ---------- */
+  /* 送るのは、アドレスに入っている緯度・経度と、項目・期間などの指定だけ。クッキーや、このページのアドレスは送らない */
+  function fetchJson(url) {
+    if (typeof fetch !== 'function') return Promise.reject(new Error('nofetch'));
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, CONFIG.weather.timeoutSeconds * 1000) : null;
+    var opt = { method: 'GET', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' };
+    if (ctrl) opt.signal = ctrl.signal;
+    function done() { if (timer) clearTimeout(timer); }
+    var req;
+    try { req = fetch(url, opt); } catch (e) { done(); return Promise.reject(e); }
+    return req.then(function (res) {
+      if (!res.ok) throw new Error('http ' + res.status); /* 400・429・5xx は失敗として扱う。自動でやり直さない */
+      return res.json();
+    }).then(function (j) { done(); return j; }, function (e) { done(); throw e; });
+  }
+  /* 全部を描き直す（日付が変わったとき、頭痛を記録したとき、ほかのアプリから戻ったとき） */
+  function renderWeatherViews() { if (ui.view === 'today') renderToday(); else if (ui.view === 'review') renderReview(); }
+  /* 天気の部分だけを描き直す（取得の始まり・終わり）。「きょう」の画面では、上にある「きょうの頭痛」のボタンを作り直さない
+     （押そうとした瞬間にボタンが動いたり、入れ替わったりしないように）。日付が変わっていたら、全部を描き直す */
+  function renderWeatherParts() {
+    if (ui.view === 'today') { if (nowJst().date !== ui.day) renderToday(); else renderTodayWeather(); }
+    else if (ui.view === 'review') renderReview();
+  }
+  /* force＝待ち時間を見ずに取りにいく（地域を変えたとき、はじめるを押したとき） */
+  function refresh(force) {
+    var d = store.data, s = d.settings;
+    if (!s.started) return;
+    if (Kit.isDemo) { /* 見本では通信しない。見本の気圧をそのまま使う */
+      if (!d.cache || d.cache.placeId !== s.placeId) { var dm = Logic.demoData(nowJst().date, Date.now()); dm.cache.placeId = s.placeId; d.cache = dm.cache; }
+      ui.loading = false; ui.failed = false; renderWeatherParts(); return;
+    }
+    if (ui.loading && !force) return;
+    var nowMs = Date.now();
+    if (!force && Logic.refreshWaitMs(d.net.lastTryAt, nowMs) > 0) return;
+    var place = Logic.placeById(s.placeId);
+    var url = Logic.buildUrl(place, Logic.neededPastDays(d.days, nowJst().date));
+    var id = ++ui.reqId;
+    ui.loading = true; ui.failed = false;
+    d.net.lastTryAt = nowMs; store.save();
+    renderWeatherParts();
+    fetchJson(url).then(function (json) {
+      if (id !== ui.reqId) return; /* とちゅうで地域の変更・読み込み・全消去があったら、この結果は使わない */
+      var res = Logic.parseWeather(json);
+      if (!res.ok) throw new Error('parse ' + res.reason);
+      var t = nowJst();
+      Logic.mergeDayRecords(store.data.days, Logic.pastDayRecords(res.hourly, t.date, place.id));
+      store.data.cache = { fetchedAt: Date.now(), placeId: place.id, hourly: Logic.trimHourly(res.hourly, Kit.addDays(t.date, -2)) };
+      store.save();
+      ui.loading = false; ui.failed = false; renderWeatherParts();
+    }).catch(function () {
+      if (id !== ui.reqId) return;
+      ui.loading = false; ui.failed = true; renderWeatherParts();
+    });
+  }
+  /* 前回の取得から CONFIG.weather.cacheMinutes 分をすぎていたら、取りにいく */
+  function ensureFresh() {
+    var s = store.data.settings;
+    if (!s.started) return;
+    if (!Logic.cacheState(store.data.cache, s.placeId, Date.now()).fresh) refresh(false);
+  }
+  function cancelRequest() { ui.reqId++; ui.loading = false; ui.failed = false; clearTimeout(ui.waitTimer); ui.waitTimer = null; }
+  /* 日付（日本時間）が変わったら、「きょう」を新しい日にして、天気も取り直す */
+  function dayChanged() { ui.day = nowJst().date; renderWeatherViews(); ensureFresh(); scheduleDayTimer(); }
+  /* 画面を出したまま日付が変わったときのためのタイマー（次の0時の少しあとに1回）。画面がかくれているあいだは何もしない（戻ったときに直す） */
+  function scheduleDayTimer() {
+    clearTimeout(ui.dayTimer);
+    ui.dayTimer = setTimeout(function () {
+      ui.dayTimer = null;
+      if (document.visibilityState !== 'hidden' && nowJst().date !== ui.day) dayChanged(); else scheduleDayTimer();
+    }, Math.min(Logic.msToNextDay(Date.now()) + 3000, 86400000 + 3000));
+  }
+  /* ほかのアプリやタブから戻ってきたとき */
+  function onReturn() {
+    store.reload();   /* ほかのタブ・窓で保存された記録を読み直す（古い画面からの保存で、新しい記録を上書きしないため） */
+    clearFailedIfFresh();
+    if (nowJst().date !== ui.day) { dayChanged(); return; }
+    renderWeatherViews(); ensureFresh();
+  }
+  /* ほかのタブ・窓で、このアプリの記録が保存されたとき（key が null は、保存場所がまるごと消されたとき）。読み直して、いまの画面を描き直す */
+  function onStorage(e) {
+    if (Kit.isDemo || !e) return;
+    if (e.key !== null && e.key !== store.dataKey && e.key !== store.metaKey) return;
+    store.reload();
+    clearFailedIfFresh();
+    if (ui.view === 'settings') renderSettings(); else if (ui.view === 'about') renderAbout(); else renderWeatherViews();
+  }
+  /* 読み直したデータが新しいとき（ほかのタブが取得に成功していたとき）は、「取得できませんでした」の印を下ろす（新しいデータの下に、失敗の文が残らないように） */
+  function clearFailedIfFresh() {
+    var s = store.data.settings;
+    if (ui.failed && !ui.loading && Logic.cacheState(store.data.cache, s.placeId, Date.now()).fresh) ui.failed = false;
+  }
+  function setPlace(id) {
+    var s = store.data.settings;
+    if (!Logic.isPlaceId(id) || id === s.placeId) return;
+    cancelRequest();
+    s.placeId = id; store.save();
+    Kit.toast(T.placeChanged);
+    refresh(true);
+  }
+
+  /* ---------- 頭痛の記録（押すとすぐ保存する） ---------- */
+  function saveHeadache(date, v) {
+    if (!Logic.setHeadache(store.data.days, date, v, nowJst().date)) { Kit.toast(T.headacheFuture); renderWeatherViews(); return; }
+    if (store.save()) Kit.toast(v == null ? fill(T.headacheDeleted, { date: Kit.jpDate(date) }) : fill(T.headacheSaved, { date: Kit.jpDate(date), label: HL[v].label }));
+    var box = ui.view === 'review' ? '#day-panel' : '#hd-card';
+    ui.focusTo = null;
+    renderWeatherViews();
+    focusOn(v == null ? [box + ' h3'] : [box + ' [aria-checked="true"]', box + ' h3']); /* 押した選択肢（消したときは見出し）に、フォーカスを戻す */
+  }
+  function askDeleteHeadache(date) {
+    Kit.confirm({ title: fill(T.headacheDeleteTitle, { date: Kit.jpDate(date) }), body: T.headacheDeleteBody, ok: T.headacheDeleteOk, cancel: T.cancel, danger: true })
+      .then(function (yes) { if (yes) saveHeadache(date, null); });
+  }
+  /* todayOnly＝「きょうの頭痛」のボタン。画面を出したまま日付が変わったあとに押されたら、記録せずに知らせて、新しい日付で描き直す
+     （前の日のつもりか、新しい日のつもりかが分からないまま、前の日の記録を書きかえてしまわないように） */
+  function headacheButtons(date, current, todayOnly) {
+    return segGroup(fill(T.reviewPanelTitle, { date: Kit.jpDate(date) }), HL.map(function (h, i) { return { key: i, label: h.label }; }), current,
+      function (v) {
+        if (todayOnly && date !== nowJst().date) { Kit.toast(T.dayChanged, 6000); dayChanged(); focusOn('#hd-card h3'); return; }
+        saveHeadache(date, v);
+      }, true, todayOnly ? 'ht-' : 'hr-'); /* 目じるしは、「きょう」の画面と「ふりかえり」のパネルで別の名前にする（描き直したあとに、同じ画面のボタンを探せるように） */
+  }
+  function headacheOf(date) { var e = store.data.days[date]; return (e && Logic.isLevel(e.headache)) ? e.headache : null; }
+  function headacheState(cur) { return el('p', { class: 'hd-state mt' }, cur == null ? T.headacheNone : fill(T.headacheNow, { label: HL[cur].label })); }
+
+  /* ---------- きょう ---------- */
+  function backupNote() {
+    if (!Kit.backupDue(store, Logic.hasHeadacheRecords(store.data.days))) return null;
+    return el('div', { class: 'note warn mb' }, el('strong', null, T.backupTitle), el('br'), T.backupBody,
+      el('div', { class: 'row mt' },
+        el('button', { type: 'button', class: 'btn btn-primary', onclick: function () { Kit.exportJson(store, CONFIG.exportLabel); Kit.backupNudged(store); renderToday(); } }, T.backupDo),
+        el('button', { type: 'button', class: 'btn btn-quiet', onclick: function () { Kit.backupNudged(store); renderToday(); } }, T.backupLater)));
+  }
+  function introCard() {
+    /* えらんだ地域は、「はじめる」を押すまで ui.introPlace に持っておく（描き直しで、えらぶ前の地域に戻らないように） */
+    var sel = placeSelect(ui.introPlace || store.data.settings.placeId, function (v) { ui.introPlace = v; });
+    return el('div', { class: 'card pale' }, el('h3', null, T.introTitle),
+      el('div', { class: 'stack' },
+        para(T.introBody[0]),
+        para(N.send, 'note plain'),
+        el('label', { class: 'field' }, el('span', { class: 'label' }, T.introPlaceLabel), sel),
+        para(T.introBody[1], 'small'),
+        el('button', { type: 'button', class: 'btn btn-primary btn-block btn-big', onclick: function () {
+          var s = store.data.settings;
+          if (Logic.isPlaceId(sel.value)) s.placeId = sel.value;
+          ui.introPlace = null;
+          s.started = true; cancelRequest(); store.save();
+          refresh(true); renderToday(); window.scrollTo(0, 0);
+        } }, T.introStart)));
+  }
+  function statusCard(L) {
+    var d = store.data, st = L.st;
+    var wait = Kit.isDemo ? 0 : Logic.refreshWaitMs(d.net.lastTryAt, Date.now());
+    var noData = !st.has && !ui.loading;
+    var failedNoData = noData && ui.failed; /* 取得をためして、だめだったとき。そうでない noData は「まだためしていない（待っている）」 */
+    var btn = el('button', { type: 'button', class: 'btn', disabled: (ui.loading || wait > 0) ? true : null,
+      onclick: function () { if (Kit.isDemo) Kit.toast(T.demoFetched); refresh(false); } }, failedNoData ? T.retry : T.refresh);
+    var status = ui.loading ? T.loading : (Kit.isDemo ? T.demoFetched : (st.has ? fill(T.fetchedAt, { when: whenText(d.cache.fetchedAt) }) : ''));
+    var card = el('div', { class: 'card' },
+      el('div', { class: 'row between' },
+        el('div', { class: 'grow' }, el('p', { class: 'small' }, T.placeLabel), el('p', { class: 'place-name' }, Logic.placeLabel(L.place))),
+        btn),
+      status ? el('p', { class: 'small mt', role: 'status' }, status) : null);
+    if (failedNoData) card.appendChild(el('div', { class: 'note warn mt' }, para(T.failNoCache), para(T.offlineOk)));
+    else if (noData) card.appendChild(el('div', { class: 'note mt' }, para(T.waitNoCache), para(T.offlineOk)));
+    else if (!ui.loading && ui.failed) card.appendChild(para(fill(T.failWithCache, { when: whenText(d.cache.fetchedAt) }), 'note warn mt'));
+    /* ボタンの下の説明は、いつも同じ高さで出しておく（待ち時間が終わったときに、下の部品が動かないように） */
+    card.appendChild(para(failedNoData ? T.retryHint : T.refreshHint, 'small mt'));
+    clearTimeout(ui.waitTimer); ui.waitTimer = null;
+    if (wait > 0 && !ui.loading) {
+      ui.waitTimer = setTimeout(function () {
+        ui.waitTimer = null;
+        /* 待ち時間のために見送っただけで、まだ一度もためしていないときは、ここで1回だけ取りにいく。失敗したあとは、自動ではやり直さない */
+        var s2 = store.data.settings;
+        if (!ui.failed && !ui.loading && s2.started && document.visibilityState !== 'hidden' && !Logic.cacheState(store.data.cache, s2.placeId, Date.now()).fresh) { ensureFresh(); if (ui.loading) return; }
+        btn.disabled = false; btn.removeAttribute('disabled'); /* 画面は描き直さず、ボタンを押せるようにするだけ */
+      }, wait + 300);
+    }
+    return card;
+  }
+  function outlookCard(now, L) {
+    var card = el('div', { class: 'card' }, el('h3', null, AT.title));
+    if (!L.st.usable) { /* データが古い。取得しているあいだは「取得しています」、失敗したあとだけ「取得できませんでした」と出す */
+      card.appendChild(ui.loading ? para(T.loading, 'note') : para(ui.failed ? AT.staleFailed : AT.staleIdle, 'note warn'));
+      return card;
+    }
+    var items = Logic.outlook(store.data.days, now.date, L.sum, L.place, rule()), any = false;
+    items.forEach(function (o) {
+      if (o.level != null && o.level >= 1) any = true;
+      var row = el('div', { class: 'ol-row' },
+        el('div', { class: 'ol-head' },
+          el('span', { class: 'ol-day' }, T.dayWords[o.offset + 1], el('small', null, shortDate(o.date) + (o.ref ? '・' + AT.refLabel : ''))),
+          levelBadge(o.level)),
+        para(levelText(o)));
+      var nums = [];
+      if (o.a != null) nums.push(AT.labelA + ' ' + Logic.fmtDiff(o.a) + 'hPa');
+      if (o.b != null) nums.push(AT.labelB + ' ' + Logic.fmtDiff(o.b) + 'hPa');
+      if (nums.length) row.appendChild(para(nums.join(' ／ '), 'small ol-num'));
+      card.appendChild(row);
+    });
+    if (items[2].ref) card.appendChild(para(AT.refNote, 'small'));
+    card.appendChild(para(AT.common, 'note mt'));
+    if (any) card.appendChild(para(N.medicine, 'note warn mt'));
+    return card;
+  }
+  /* 段階の文。きっかけが「日ごとの平均の差」だけのとき（その日のうちに大きく下がる時間帯がないとき）は、textMean があればそちらを出す */
+  function levelText(o) {
+    if (o.level == null) return AT.cannotText;
+    var lv = AT.levels[o.level];
+    return (o.by === 'a' && lv.textMean) ? lv.textMean : lv.text;
+  }
+  function segmentLines(segs, now) {
+    var todayKey = Logic.hourKey(now.date, 0), lines = [];
+    segs.forEach(function (s) {
+      if (s.endKey < todayKey) return; /* きのうのうちに終わった区間は、文にはしない（グラフには出る） */
+      var d1 = s.startKey.slice(0, 10), d2 = s.endKey.slice(0, 10);
+      lines.push(fill(AT.segLine, {
+        from: dayWord(d1, now.date) + (+s.startKey.slice(11, 13)) + AT.hourSuffix,
+        to: (d1 === d2 ? '' : dayWord(d2, now.date)) + (+s.endKey.slice(11, 13)) + AT.hourSuffix,
+        drop: s.drop.toFixed(1)
+      }));
+    });
+    return lines;
+  }
+  function chartSvg(vals, scale, now, segs, label) {
+    var VW = 320, VH = 238, PL = 46, PR = 8, PT = 26, PB = 30, PW = VW - PL - PR, PH = VH - PT - PB, HOURS = vals.length, k, i;
+    function x(p) { return PL + PW * p / HOURS; }
+    function y(v) { return PT + PH * (1 - (v - scale.min) / (scale.max - scale.min)); }
+    function f(n) { return String(Math.round(n * 10) / 10); }
+    var root = sv('svg', { class: 'chart', viewBox: '0 0 ' + VW + ' ' + VH, role: 'img', 'aria-label': label });
+    segs.forEach(function (s) { /* 6時間で大きく下がる区間（うすい色の帯、上の太い線、左右の点線、▼ の印） */
+      var a = Math.max(0, s.startPos), b = Math.min(HOURS, s.endPos);
+      if (b <= a) return;
+      root.appendChild(sv('rect', { class: 'ch-band', x: f(x(a)), y: PT, width: f(x(b) - x(a)), height: PH }));
+      root.appendChild(sv('line', { class: 'ch-bandtop', x1: f(x(a)), x2: f(x(b)), y1: PT + 2, y2: PT + 2 }));
+      [a, b].forEach(function (p) { root.appendChild(sv('line', { class: 'ch-bandedge', x1: f(x(p)), x2: f(x(p)), y1: PT + 4, y2: PT + PH })); });
+      root.appendChild(sv('text', { class: 'ch-bandmark', x: f((x(a) + x(b)) / 2), y: PT + 21, 'text-anchor': 'middle', text: '▼' }));
+    });
+    scale.ticks.forEach(function (v) {
+      root.appendChild(sv('line', { class: 'ch-grid', x1: PL, x2: VW - PR, y1: f(y(v)), y2: f(y(v)) }));
+      root.appendChild(sv('text', { x: PL - 6, y: f(y(v) + 5), 'text-anchor': 'end', text: String(v) }));
+    });
+    root.appendChild(sv('text', { x: 2, y: 14, 'text-anchor': 'start', text: T.chartUnit }));
+    for (k = 0; k <= 4; k++) root.appendChild(sv('line', { class: 'ch-sep', x1: f(x(24 * k)), x2: f(x(24 * k)), y1: PT, y2: PT + PH }));
+    for (k = 0; k < 4; k++) {
+      root.appendChild(sv('text', { class: 'ch-day' + (k === 1 ? ' now' : ''), x: f(x(24 * k + 12)), y: 16, 'text-anchor': 'middle', text: T.dayWords[k] }));
+      root.appendChild(sv('text', { x: f(x(24 * k + 12)), y: VH - 8, 'text-anchor': 'middle', text: Kit.jpShort(Kit.addDays(now.date, k - 1)) }));
+      for (i = 6; i <= 18; i += 6) root.appendChild(sv('line', { class: 'ch-tick', x1: f(x(24 * k + i)), x2: f(x(24 * k + i)), y1: PT + PH, y2: PT + PH + 5 }));
+    }
+    var nowPos = 24 + now.hour + now.minute / 60, cut = Math.floor(nowPos);
+    function pathD(from, to) {
+      var dstr = '', pen = false, j;
+      for (j = Math.max(0, from); j <= to && j < HOURS; j++) {
+        if (vals[j] == null) { pen = false; continue; }
+        dstr += (pen ? 'L' : 'M') + f(x(j)) + ' ' + f(y(vals[j])) + ' '; pen = true;
+      }
+      return dstr;
+    }
+    var dPast = pathD(0, cut), dFuture = pathD(cut, HOURS - 1);
+    if (dPast) root.appendChild(sv('path', { class: 'ch-past', d: dPast }));
+    if (dFuture) root.appendChild(sv('path', { class: 'ch-future', d: dFuture }));
+    root.appendChild(sv('line', { class: 'ch-now', x1: f(x(nowPos)), x2: f(x(nowPos)), y1: PT, y2: PT + PH }));
+    root.appendChild(sv('text', { class: 'ch-nowlabel', x: f(x(nowPos) + (nowPos > 76 ? -5 : 5)), y: PT + PH - 6, 'text-anchor': nowPos > 76 ? 'end' : 'start', text: T.legendNow }));
+    return root;
+  }
+  function legendKey(kind) {
+    var s = sv('svg', { viewBox: '0 0 34 18', 'aria-hidden': 'true' });
+    if (kind === 'past') s.appendChild(sv('line', { class: 'ch-past', x1: 2, x2: 32, y1: 9, y2: 9 }));
+    else if (kind === 'future') s.appendChild(sv('line', { class: 'ch-future', x1: 2, x2: 32, y1: 9, y2: 9 }));
+    else s.appendChild(sv('line', { class: 'ch-now', x1: 17, x2: 17, y1: 1, y2: 17 }));
+    return el('span', { class: 'key chart' }, s);
+  }
+  function chartCard(now, L) {
+    var card = el('div', { class: 'card' },
+      el('h3', null, T.chartTitle, ' ', el('small', null, '（' + Logic.placeLabel(L.place) + '）')), para(T.chartLead, 'lead'));
+    var HOURS = 96, startDate = Kit.addDays(now.date, -1), startKey = Logic.hourKey(startDate, 0);
+    var vals = Logic.windowValues(L.hourly, startKey, HOURS), scale = Logic.axisScale(vals);
+    var D = CONFIG.display;
+    if (!scale) { card.appendChild(para(T.chartNoData, 'note warn')); card.appendChild(sourceBlock(false)); return card; }
+    var attn = attnOn(), on = attn && L.st.usable && AT.showSegments !== false, th = rule().b1;
+    var segs = on ? Logic.dropSegments(L.hourly, th, startKey, HOURS) : [];
+    var lines = on ? segmentLines(segs, now) : [];
+    /* 日ごとの表（グラフと同じ内容を、数字で）。目安を出しているときは「平均・低い値」。
+       目安を出していないときは、当院で計算した平均は出さず、取得した値そのものの「高い値・低い値」をならべる */
+    var head = [T.tableDay, attn ? T.tableMean : T.tableHigh, T.tableLow], body = el('tbody'), aria = [];
+    if (D.showTemp) head.push(T.tableTemp);
+    if (D.showHumidity) head.push(T.tableHumidity);
+    if (D.showPrecip) head.push(T.tablePrecip);
+    [0, 1, 2, 3].forEach(function (k) {
+      var date = Kit.addDays(startDate, k), s = L.sum[date] || {}, word = T.dayWords[k], first = attn ? s.mean : s.hi;
+      var tr = el('tr', null, el('td', { class: 'nw' }, word),
+        el('td', { class: 'n' }, Logic.isNum(first) ? Logic.fmtHpa(first) : '―'), el('td', { class: 'n' }, Logic.isNum(s.lo) ? Logic.fmtHpa(s.lo) : '―'));
+      if (D.showTemp) tr.appendChild(el('td', { class: 'n' }, Logic.isNum(s.tLo) ? Math.round(s.tLo) + '〜' + Math.round(s.tHi) : '―'));
+      if (D.showHumidity) tr.appendChild(el('td', { class: 'n' }, Logic.isNum(s.hLo) ? Math.round(s.hLo) + '〜' + Math.round(s.hHi) + '%' : '―'));
+      if (D.showPrecip) tr.appendChild(el('td', { class: 'n' }, Logic.isNum(s.rainMax) ? s.rainMax.toFixed(1) + 'mm' : '―'));
+      body.appendChild(tr);
+      if (attn && Logic.isNum(s.mean)) aria.push(fill(T.ariaMean, { day: word, v: Logic.fmtHpa(s.mean) }));
+      else if (!attn && Logic.isNum(s.lo) && Logic.isNum(s.hi)) aria.push(fill(T.ariaRange, { day: word, lo: Logic.fmtHpa(s.lo), hi: Logic.fmtHpa(s.hi) }));
+    });
+    var label = T.chartTitle + '（' + Logic.placeLabel(L.place) + '）。' + aria.join('、') + '。' + lines.join(' ');
+    card.appendChild(el('div', { class: 'chart-wrap' }, chartSvg(vals, scale, now, segs, label)));
+    var lg = el('ul', { class: 'legend' },
+      el('li', null, legendKey('past'), T.legendPast), el('li', null, legendKey('future'), T.legendFuture), el('li', null, legendKey('now'), T.legendNow));
+    if (on) lg.appendChild(el('li', null, el('span', { class: 'key band', 'aria-hidden': 'true' }, '▼'), fill(AT.legendBand, { n: th })));
+    lg.appendChild(el('li', null, T.legendTick));
+    card.appendChild(lg);
+    if (on) {
+      if (lines.length) card.appendChild(el('div', { class: 'note mt' }, el('strong', null, fill(AT.segTitle, { n: th })), el('ul', { class: 'plain' }, lines.map(function (t) { return el('li', null, t); }))));
+      else {
+        /* 区間はないのに、上の目安に「注意」以上の日があるとき（きっかけが日ごとの平均の差のとき）は、食いちがって見えないように一言そえる */
+        var byMean = Logic.outlook(store.data.days, now.date, L.sum, L.place, rule()).some(function (o) { return o.level != null && o.level >= 1 && o.by === 'a'; });
+        card.appendChild(el('div', { class: 'note mt' }, para(fill(AT.segNone, { n: th })), (byMean && AT.segNoneByMean) ? para(fill(AT.segNoneByMean, { title: AT.title })) : null));
+      }
+    }
+    card.appendChild(el('div', { class: 'table-wrap mt' }, el('table', { class: 'tbl tbl-tight' },
+      el('caption', { class: 'sr-only' }, T.tableCaption),
+      el('thead', null, el('tr', null, head.map(function (h, i) { return el('th', { class: i ? 'n' : null, scope: 'col' }, h); }))), body)));
+    card.appendChild(sourceBlock(D.showTemp));
+    return card;
+  }
+  function headacheCard(now) {
+    var date = now.date, cur = headacheOf(date), yest = Kit.addDays(date, -1);
+    var card = el('div', { class: 'card', id: 'hd-card' }, el('h3', { tabindex: '-1' }, CONFIG.headache.title), para(CONFIG.headache.hint, 'lead'),
+      headacheButtons(date, cur, true), headacheState(cur),
+      el('ul', { class: 'hd-desc' }, HL.map(function (h) { return h.desc ? el('li', null, h.label + '：' + h.desc) : null; })));
+    if (cur != null) card.appendChild(el('button', { type: 'button', class: 'btn btn-quiet mt', onclick: function () { askDeleteHeadache(date); } }, T.headacheDeleteBtn));
+    if (headacheOf(yest) == null) card.appendChild(el('div', { class: 'note mt' }, T.yesterdayAsk,
+      el('div', { class: 'mt' }, el('button', { type: 'button', class: 'btn', onclick: function () { ui.ym = Kit.ymOf(yest); ui.sel = yest; ui.scrollPanel = true; ui.focusTo = '#rv-panel-title'; tabs.show('review'); } }, T.yesterdayBtn))));
+    return card;
+  }
+  /* 「きょう」の画面。上から、記録についての2行 →（書き出しのおすすめ）→（はじめに）→ きょうの頭痛 → 天気の部分（地域・目安・グラフ）→ 注意書き。
+     毎日押す「きょうの頭痛」を上に置く。天気の部分は取得のたびに高さが変わるので、その下に置いたボタンは押すときに動いてしまうため */
+  function renderToday() {
+    var root = $('#today-body'); if (!root) return;
+    var keepFocus = focusKey(root); /* 描き直す前にフォーカスがあった場所（なければ null）。ほかのタブから戻ったときの描き直しで、位置を見失わないように */
+    Kit.clear(root);
+    var now = nowJst(), s = store.data.settings;
+    ui.day = now.date;
+    $('#today-title').textContent = Kit.jpDate(now.date);
+    privacyLine().forEach(function (p) { root.appendChild(p); });
+    var nudge = backupNote(); if (nudge) root.appendChild(nudge);
+    if (!s.started) root.appendChild(introCard());
+    root.appendChild(headacheCard(now));
+    root.appendChild(el('div', { id: 'today-weather' }));
+    renderTodayWeather();
+    root.appendChild(footNotes());
+    if (keepFocus) { var back = root.querySelector(keepFocus); if (back && back.focus) { try { back.focus({ preventScroll: true }); } catch (e) { back.focus(); } } }
+  }
+  /* 天気の部分（地域と取得の状態、目安、グラフ）だけを描く。「はじめる」を押すまでは、何も出さない */
+  function renderTodayWeather() {
+    var box = $('#today-weather'); if (!box) return;
+    Kit.clear(box);
+    if (!store.data.settings.started) return;
+    var now = nowJst(), L = liveInfo();
+    box.appendChild(statusCard(L));
+    if (L.st.has) {
+      if (attnOn()) box.appendChild(outlookCard(now, L));
+      box.appendChild(chartCard(now, L));
+    }
+  }
+
+  /* ---------- ふりかえり ---------- */
+  function renderReview() {
+    var root = $('#review-body'); if (!root) return;
+    var keepFocus = ui.focusTo || focusKey(root); /* 描き直す前にフォーカスがあった場所（なければ null） */
+    ui.focusTo = null;
+    Kit.clear(root);
+    var now = nowJst(), d = store.data, s = d.settings, L = liveInfo(), on = attnOn(), rl = rule(), curYm = Kit.ymOf(now.date);
+    var names = { hi: AT.levels[1].name, lo: AT.levels[0].name, none: HL[0].label }; /* 文の中の {hi} {lo} {none} に入る名前 */
+    ui.day = now.date;
+    if (!/^\d{4}-\d{2}$/.test(ui.ym) || ui.ym > curYm) ui.ym = curYm;
+    if (ui.sel && (Kit.ymOf(ui.sel) !== ui.ym || ui.sel > now.date)) ui.sel = null;
+    /* 目安を出していないときは、今回取得した値（これからの時間の計算値をふくむ、きょうの平均など）は使わず、端末にためた すぎた日の値だけをならべる */
+    var rows = Logic.monthRows(d.days, ui.ym, now.date, on ? L.usableSum : null, L.place, rl), stats = Logic.monthStats(rows);
+    function go(n) { ui.ym = Kit.addMonths(ui.ym, n); ui.sel = null; ui.focusTo = [n < 0 ? '#rv-prev' : '#rv-next', '#rv-cur']; renderReview(); }
+    function doPrint() { Kit.printView('review'); }
+
+    /* 印刷物の先頭（画面では出ない） */
+    root.appendChild(el('div', { class: 'print-only print-head' }, el('div', { class: 't' }, CONFIG.appName + '　' + Kit.jpMonth(ui.ym)), el('div', { class: 'c' }, CONFIG.clinicName)));
+    root.appendChild(el('div', { class: 'print-only print-id' }, el('span', null, T.printName + '：'), el('span', null, T.printId + '：')));
+
+    root.appendChild(el('div', { class: 'pager no-print' },
+      el('button', { type: 'button', class: 'icon-btn', id: 'rv-prev', 'aria-label': T.prevMonth, disabled: ui.ym <= '2000-01' ? true : null, onclick: function () { go(-1); } }, '‹'),
+      el('div', { class: 'cur', id: 'rv-cur', tabindex: '-1', 'aria-live': 'polite' }, Kit.jpMonth(ui.ym)),
+      el('button', { type: 'button', class: 'icon-btn', id: 'rv-next', 'aria-label': T.nextMonth, disabled: ui.ym >= curYm ? true : null, onclick: function () { go(1); } }, '›')));
+    /* 受診のときにすぐ見つかるよう、印刷のボタンは上にも置く（下にも同じボタンがある） */
+    root.appendChild(el('button', { type: 'button', class: 'btn btn-block no-print mb', id: 'rv-print-top', onclick: doPrint }, T.printBtn));
+    root.appendChild(para(T.reviewLead, 'lead no-print'));
+
+    /* カレンダー */
+    var cal = el('div', { class: 'cal no-print' }), i;
+    Kit.WD.forEach(function (w) { cal.appendChild(el('div', { class: 'wd', 'aria-hidden': 'true' }, w)); });
+    for (i = 0; i < Kit.weekday(rows[0].date); i++) cal.appendChild(el('div', { class: 'blank' }));
+    rows.forEach(function (r) {
+      var showLv = on && r.level != null;
+      var label = Kit.jpDate(r.date) + '。' + T.colHeadache + '：' + (r.headache == null ? T.unrecorded : HL[r.headache].label) + (showLv ? '。' + T.colLevel + '：' + AT.levels[r.level].name : '');
+      cal.appendChild(el('button', { type: 'button', class: 'cal-day' + (r.date === now.date ? ' is-today' : '') + (r.date === ui.sel ? ' is-sel' : ''),
+        'aria-label': label, 'aria-pressed': r.date === ui.sel ? 'true' : 'false', disabled: r.future ? true : null, 'data-fk': 'd-' + r.date,
+        onclick: function () { ui.sel = (ui.sel === r.date) ? null : r.date; ui.scrollPanel = ui.sel != null; ui.focusTo = ui.sel ? '#rv-panel-title' : '[data-fk="d-' + r.date + '"]'; renderReview(); } },
+        el('span', { class: 'd' }, String(+r.date.slice(8, 10))),
+        el('span', { class: 'hm-slot' }, r.headache == null ? null : headacheMark(r.headache)),
+        el('span', { class: 'lv' + (r.level === 0 ? ' l0' : '') }, showLv ? AT.levels[r.level].mark : '')));
+    });
+    root.appendChild(cal);
+    var lg = el('ul', { class: 'legend cal-legend no-print' },
+      el('li', null, el('span', { class: 'lg-item' }, T.colHeadache + '：'), HL.map(function (h, v) { return el('span', { class: 'lg-item' }, headacheMark(v), h.label); })));
+    if (on) lg.appendChild(el('li', null, el('span', { class: 'lg-item' }, T.colLevel + '：'), AT.levels.map(function (lv) { return el('span', { class: 'lg-item' }, lv.mark + ' ' + lv.name); })));
+    root.appendChild(lg);
+
+    /* 選んだ日の頭痛を記録・修正する */
+    if (ui.sel) {
+      var r0 = rows[+ui.sel.slice(8, 10) - 1], selDate = ui.sel;
+      var panel = el('div', { class: 'card pale day-panel no-print', id: 'day-panel' },
+        el('h3', { tabindex: '-1', id: 'rv-panel-title' }, fill(T.reviewPanelTitle, { date: Kit.jpDate(selDate) })),
+        headacheButtons(selDate, r0.headache, false), headacheState(r0.headache));
+      if (on && r0.level != null) panel.appendChild(el('p', { class: 'mt' }, levelBadge(r0.level), ' ',
+        el('span', { class: 'small' }, [r0.a != null ? AT.labelA + ' ' + Logic.fmtDiff(r0.a) + 'hPa' : null, r0.b != null ? AT.labelB + ' ' + Logic.fmtDiff(r0.b) + 'hPa' : null].filter(Boolean).join(' ／ '))));
+      panel.appendChild(el('div', { class: 'row mt' },
+        r0.headache != null ? el('button', { type: 'button', class: 'btn btn-danger', onclick: function () { askDeleteHeadache(selDate); } }, T.headacheDeleteBtn) : null,
+        el('button', { type: 'button', class: 'btn btn-quiet', onclick: function () { ui.sel = null; ui.focusTo = '[data-fk="d-' + selDate + '"]'; renderReview(); } }, T.reviewClose)));
+      root.appendChild(panel);
+      /* パネルを画面のまん中あたりに出す（下に固定されたタブの裏に、下のボタンが隠れないように） */
+      if (ui.scrollPanel) { ui.scrollPanel = false; try { panel.scrollIntoView({ block: 'center' }); } catch (e) { } }
+    }
+    ui.scrollPanel = false;
+
+    /* 月のまとめ */
+    root.appendChild(para(fill(T.metaPlace, { place: Logic.placeLabel(s.placeId) }) + (on ? '　／　' + fill(T.metaSens, { label: rl.label }) : ''), 'review-meta'));
+    var tiles = [[T.statRecorded, stats.recorded], [T.statHeadache, stats.headacheDays], [T.statStrong, stats.strongDays]];
+    if (on) tiles.push([fill(T.statAttention, names), stats.attentionDays]);
+    root.appendChild(el('div', { class: 'stats no-print' }, tiles.map(function (t) { return el('div', { class: 'stat' }, el('div', { class: 'k' }, t[0]), el('div', { class: 'v' }, String(t[1]), el('small', null, '日'))); })));
+    root.appendChild(para(tiles.map(function (t) { return t[0] + ' ' + t[1] + '日'; }).join('　／　'), 'print-only review-meta'));
+    if (stats.recorded === 0) root.appendChild(para(T.reviewEmpty, 'note mt no-print'));
+
+    /* 頭痛と目安の重なり（これまでにためた、確定の記録から） */
+    if (on) {
+      var ov = Logic.overlap(d.days, now.date, rl, RV.minDays, RV.minGroupDays, RV.minNoneDays);
+      var oc = el('div', { class: 'card mt' + (ov.ok ? '' : ' no-print') }, el('h3', null, RV.overlapTitle));
+      if (ov.ok) {
+        oc.appendChild(para(fill(RV.overlapLead, { n: ov.recorded, from: Kit.jpShort(ov.from), to: Kit.jpShort(ov.to) }), 'small'));
+        oc.appendChild(el('ul', { class: 'ov-list' }, [[fill(RV.overlapHi, names), ov.hi], [fill(RV.overlapLo, names), ov.lo]].map(function (g) {
+          return el('li', null, g[0] + '：', el('strong', null, g[1].days + '日'), ' → ' + RV.overlapHead + '：', el('strong', null, g[1].headache + '日'));
+        })));
+        oc.appendChild(para(RV.overlapCaution, 'small'));
+        oc.appendChild(para(fill(RV.overlapHowto, names), 'small no-print'));
+      } else {
+        oc.appendChild(para(RV.overlapNotYet, 'small'));
+        oc.appendChild(el('div', { class: 'small' }, listOf(RV.overlapNeed, { min: RV.minDays, n: ov.recorded, none: names.none, noneMin: RV.minNoneDays, noneDays: ov.none,
+          hi: names.hi, lo: names.lo, group: RV.minGroupDays, hiDays: ov.hi.days, loDays: ov.lo.days })));
+        oc.appendChild(para(fill(RV.overlapHowto, names), 'small'));
+      }
+      root.appendChild(oc);
+    }
+
+    /* 日ごとの一覧（印刷されるのは、この表） */
+    var cols = on ? [T.colDate, T.colHeadache, T.colMean, T.colA, T.colB, T.colLevel] : [T.colDate, T.colHeadache, T.colMean, T.colLow];
+    var tb = el('tbody'), other = false, anyRef = false;
+    rows.forEach(function (r) {
+      var isOther = r.place != null && r.place !== s.placeId;
+      if (isOther) other = true;
+      if (r.ref) anyRef = true;
+      var tr = el('tr', { class: r.future ? 'is-future' : null },
+        el('td', { class: 'nw' }, (+r.date.slice(8, 10)) + '（' + Kit.wdJa(r.date) + '）' + (isOther ? '＊' : '')),
+        el('td', { class: 'nw' }, r.headache == null ? '' : HL[r.headache].label),
+        el('td', { class: 'n' }, Logic.fmtHpa(r.mean)));
+      if (on) { tr.appendChild(el('td', { class: 'n' }, Logic.fmtDiff(r.a))); tr.appendChild(el('td', { class: 'n' }, Logic.fmtDiff(r.b))); tr.appendChild(el('td', { class: 'c' }, r.level == null ? '' : [AT.levels[r.level].mark, el('span', { class: 'sr-only' }, AT.levels[r.level].name)])); }
+      else tr.appendChild(el('td', { class: 'n' }, Logic.fmtHpa(r.lo)));
+      tb.appendChild(tr);
+    });
+    var listCard = el('div', { class: 'list-sec' }, el('h3', { class: 'sec-title no-print' }, T.listTitle),
+      el('div', { class: 'table-wrap' }, el('table', { class: 'tbl tbl-compact' },
+        el('caption', { class: 'sr-only' }, Kit.jpMonth(ui.ym) + ' ' + T.listTitle),
+        el('thead', null, el('tr', null, cols.map(function (c, k) { return el('th', { class: (on && k === 5) ? 'c' : (k >= 2 ? 'n' : null), scope: 'col' }, c); }))), tb)),
+      on ? para(T.listLegend + '　' + AT.levels.map(function (lv) { return lv.mark + '：' + lv.name; }).join('　'), 'small mt') : null,
+      para(on ? T.listNote : T.listNoteOff, 'small'));
+    if (on && anyRef) listCard.appendChild(para(T.listRefNote, 'small'));
+    if (other) listCard.appendChild(para(T.otherPlace, 'small'));
+    listCard.appendChild(sourceBlock(false));
+    root.appendChild(listCard);
+    root.appendChild(el('div', { class: 'print-only print-notes' }, para(N.purpose), para(N.individual)));
+
+    root.appendChild(el('button', { type: 'button', class: 'btn btn-primary btn-block btn-big no-print mt', id: 'rv-print', onclick: doPrint }, T.printBtn));
+    root.appendChild(para(T.printHint, 'small mt no-print'));
+    root.appendChild(footNotes());
+    if (keepFocus) focusOn(keepFocus);
+  }
+
+  /* ---------- しくみ ---------- */
+  function listOf(items, map) { return el('ul', { class: 'plain' }, items.map(function (t) { return el('li', null, map ? fill(t, map) : t); })); }
+  function renderAbout() {
+    var root = $('#about-body'); if (!root) return;
+    Kit.clear(root);
+    var W = CONFIG.weather, what = AB.what.slice();
+    if (AT.enabled) what.splice(1, 0, AB.whatAttention);
+    root.appendChild(el('div', { class: 'card' }, el('h3', null, AB.whatTitle), listOf(what)));
+    root.appendChild(el('div', { class: 'card' }, el('h3', null, AB.termsTitle), listOf(AB.terms)));
+    if (AT.enabled) {
+      var rc = el('div', { class: 'card' }, el('h3', null, AB.ruleTitle), el('div', { class: 'stack' }, AB.rule.map(function (t) { return para(t); })));
+      Object.keys(AT.rules).forEach(function (key) {
+        var p = AT.rules[key];
+        rc.appendChild(el('p', { class: 'label mt' }, fill(AB.rulePreset, { label: p.label + (p.note ? '（' + p.note + '）' : '') })));
+        rc.appendChild(el('ul', { class: 'plain' },
+          el('li', null, el('strong', null, AT.levels[1].mark + ' ' + AT.levels[1].name), '：' + fill(AB.ruleRow, { a: p.a1, b: p.b1 })),
+          el('li', null, el('strong', null, AT.levels[2].mark + ' ' + AT.levels[2].name), '：' + fill(AB.ruleRow, { a: p.a2, b: p.b2 }))));
+      });
+      rc.appendChild(el('div', { class: 'mt' }, listOf(AB.ruleNotes, { min: W.minHoursPerDay, stale: W.staleHours })));
+      rc.appendChild(para(AT.common, 'note mt'));
+      root.appendChild(rc);
+      root.appendChild(el('div', { class: 'card' }, el('h3', null, AB.evidenceTitle), el('div', { class: 'stack' }, AB.evidence.map(function (t) { return para(t); })),
+        el('p', { class: 'label mt' }, AB.refsTitle), el('ol', { class: 'refs' }, AB.refs.map(function (t) { return el('li', null, t); }))));
+    }
+    root.appendChild(el('div', { class: 'card' }, el('h3', null, AB.sourceTitle), sourceBlock(CONFIG.display.showTemp),
+      el('div', { class: 'mt' }, listOf(AB.source, { cache: Math.round(W.cacheMinutes / 6) / 10, min: W.pastDaysMin, first: W.pastDaysFirst, max: W.pastDaysMax }))));
+    root.appendChild(el('div', { class: 'card' }, el('h3', null, AB.sendTitle), para(N.send), el('div', { class: 'mt' }, listOf(AB.send))));
+    root.appendChild(el('div', { class: 'card' }, el('h3', null, AB.limitTitle), listOf([N.model, N.grid, N.individual].concat(AT.enabled ? [AB.limitAttention] : []))));
+    root.appendChild(footNotes());
+  }
+
+  /* ---------- 設定 ---------- */
+  function renderSettings() {
+    var root = $('#settings-body'); if (!root) return;
+    Kit.clear(root);
+    var s = store.data.settings;
+
+    root.appendChild(el('div', { class: 'card' }, el('h3', null, T.introPlaceLabel),
+      el('label', { class: 'field' }, el('span', { class: 'label' }, T.placeLabel), placeSelect(s.placeId, setPlace)),
+      para(N.grid, 'small'), para(N.send, 'small mt')));
+
+    if (AT.enabled) {
+      var cb = el('input', { type: 'checkbox', role: 'switch', checked: s.showAttention !== false ? true : null });
+      cb.addEventListener('change', function () { store.data.settings.showAttention = cb.checked; store.save(); });
+      root.appendChild(el('div', { class: 'card' }, el('h3', null, AT.title),
+        el('label', { class: 'switch' }, el('span', null, AT.switchLabel), cb), para(AT.switchHint, 'small'),
+        el('p', { class: 'label mt' }, AT.sensitivityTitle),
+        segGroup(AT.sensitivityTitle, Object.keys(AT.rules).map(function (k) { return { key: k, label: AT.rules[k].label }; }), s.sensitivity,
+          function (k) { store.data.settings.sensitivity = k; store.save(); }, false),
+        el('ul', { class: 'hd-desc' }, Object.keys(AT.rules).map(function (k) { var p = AT.rules[k]; return p.note ? el('li', null, p.label + '：' + p.note) : null; })),
+        para(AT.sensitivityHint, 'small mt')));
+    }
+
+    root.appendChild(el('div', { class: 'card' }, el('h3', null, T.howtoTitle), el('ol', { class: 'steps' }, T.howto.map(function (t) { return el('li', null, t); }))));
+    root.appendChild(el('div', { class: 'card' }, el('h3', null, T.homeTitle), Kit.homeGuide()));
+
+    var file = el('input', { type: 'file', accept: '.json,application/json', class: 'sr-only', tabindex: '-1', 'aria-hidden': 'true' });
+    file.addEventListener('change', function () { var f = file.files && file.files[0]; file.value = ''; if (f) importFile(f); });
+    root.appendChild(el('div', { class: 'card' }, el('h3', null, T.dataTitle), para(T.dataLead, 'lead'),
+      el('div', { class: 'stack' },
+        el('button', { type: 'button', class: 'btn btn-primary btn-block', onclick: function () { Kit.exportJson(store, CONFIG.exportLabel); Kit.toast(T.exported); } }, T.exportBtn),
+        el('button', { type: 'button', class: 'btn btn-block', onclick: function () { file.click(); } }, T.importBtn), file,
+        el('button', { type: 'button', class: 'btn btn-block', onclick: exportCsv }, T.csvBtn))));
+
+    root.appendChild(el('div', { class: 'card' }, el('h3', null, T.deleteTitle), para(T.deleteLead, 'lead'),
+      el('button', { type: 'button', class: 'btn btn-danger btn-block', onclick: deleteAll }, T.deleteBtn)));
+
+    root.appendChild(el('div', { class: 'card' }, el('h3', null, T.aboutAppTitle),
+      el('div', { class: 'stack' }, T.aboutApp.map(function (t) { return para(fill(t, { clinic: CONFIG.clinicName })); }))));
+    root.appendChild(footNotes());
+  }
+  function importFile(f) {
+    Kit.importJsonFile(f, CONFIG.appId, Logic.validateImport).then(function (data) {
+      var sum = Logic.importSummary(data);
+      return Kit.confirm({ title: T.importTitle, body: fill(T.importBody, { n: sum.days, h: sum.headache }), ok: T.importOk, cancel: T.cancel }).then(function (yes) {
+        if (!yes) return;
+        cancelRequest(); ui.sel = null; ui.introPlace = null; ui.ym = Kit.ymOf(nowJst().date);
+        if (store.replace(data)) Kit.toast(T.imported);
+        renderSettings(); ensureFresh();
+      });
+    }).catch(function (e) { Kit.info({ title: T.importFail, body: (e && e.message) ? e.message : T.importFail }); });
+  }
+  function exportCsv() {
+    /* CSV には、端末にためた確定の値だけを出す（今回取得した、きょう・あすの計算値は入れない） */
+    var rows = Logic.csvRows(store.data.days, nowJst().date, null, null, rule(), attnOn());
+    if (rows.length <= 1) { Kit.toast(T.csvEmpty); return; }
+    Kit.download(CONFIG.exportLabel + '_' + Kit.today() + '.csv', Kit.toCsv(rows), 'text/csv');
+    Kit.toast(T.exported);
+  }
+  function deleteAll() {
+    Kit.confirm({ title: T.deleteConfirmTitle, body: T.deleteConfirmBody, ok: T.deleteOk, cancel: T.cancel, danger: true }).then(function (yes) {
+      if (!yes) return;
+      cancelRequest(); ui.sel = null; ui.introPlace = null; ui.ym = Kit.ymOf(nowJst().date);
+      store.reset();
+      Kit.toast(T.deleted);
+      tabs.show('today');
+    });
+  }
+
+  /* ---------- 起動 ---------- */
+  function onShow(name) {
+    ui.view = name;
+    if (name === 'today') renderToday();
+    else if (name === 'review') renderReview();
+    else if (name === 'settings') renderSettings();
+    if (name === 'today' || name === 'review') ensureFresh();
+  }
+  $('#clinic-name').textContent = CONFIG.clinicName;
+  $('#app-name').textContent = CONFIG.appName;
+  document.title = CONFIG.appName;
+  var shortMeta = $('meta[name="apple-mobile-web-app-title"]'); if (shortMeta) shortMeta.setAttribute('content', CONFIG.shortName);
+  Kit.showDemoBanner();
+  renderAbout();
+  renderSettings();
+  tabs = Kit.initTabs({ onShow: onShow });
+  /* ほかのアプリから戻ってきたとき・日付が変わったときに、表示を新しくする */
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') onReturn(); });
+  window.addEventListener('pageshow', function (e) { if (e && e.persisted) onReturn(); });
+  window.addEventListener('storage', onStorage);
+  /* パソコンで、ほかのウィンドウから戻ってきたとき。日付が変わっていたときだけ描き直す（押そうとしたボタンを作り直さないように） */
+  window.addEventListener('focus', function () { if (nowJst().date !== ui.day) dayChanged(); });
+  scheduleDayTimer();
+})();
+</script>
+</body>
+</html>
